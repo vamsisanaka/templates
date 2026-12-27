@@ -1,15 +1,28 @@
 # Azure DevOps Pipeline Templates
 
-Central repository for reusable Azure Pipeline templates across multiple technology stacks.
+Shared CI/CD templates for a platform of 33 APIs, 7 Function Apps, 2 Logic Apps, a sharded SQL database and MongoDB. Each application keeps a few short pipeline files; the build, scan and deployment logic lives here once.
 
-## Supported Technologies
+[![The solution on one page](diagrams/images/platform-overview-0.png)](diagrams/images/platform-overview-0.png)
 
-- ✅ .NET (Core/Framework)
+## Where to start
 
+1. **[Architecture walkthrough](diagrams/README.md)**: every diagram in reading order, with a short explanation of each.
+2. **[Continuous Delivery to AKS](#continuous-delivery-to-aks)**: how an API is released, and why it was designed this way.
+3. **[examples/](examples/)**: the files one application needs.
 
-## Quick Start
+**Status:** names and values are generic examples. The YAML has been checked for syntax but has not been run in an Azure DevOps organisation. The AWS diagrams are a proposed design and have not been deployed.
 
-### Using in Your Project
+## Supported workloads
+
+| Workload | CI template | Runs on |
+|---|---|---|
+| .NET API | `jobs-template-dotnet.yml` | AKS |
+| Function App | `jobs-template-functionapp-dotnet.yml` | Azure Functions |
+| Logic App | `jobs-template-logicapp.yml` | Logic Apps (Standard) |
+| SQL | `jobs-template-sql.yml` | Azure SQL |
+| MongoDB | `jobs-template-mongodb.yml` | Cosmos DB for MongoDB |
+
+## Quick start
 
 ```yaml
 resources:
@@ -22,9 +35,8 @@ resources:
 stages:
   - stage: Build
     jobs:
-      - template: templates/jobs/jobs-template-dotnet.yml@templates
-
-
+      - template: job-templates/jobs-template-dotnet.yml@templates
+```
 
 ---
 
@@ -149,6 +161,8 @@ How each CD stage works:
 - **MongoDB:** the account and database come from Key Vault at run time. The step creates the database if needed, creates new collections with their shard key, updates the index set of existing ones, and checks that every collection exists (`deploy/deploy-cosmos-mongo.yml`).
 
 CI changes made for these CDs:
+- **API:** tests run on every build that can be released, the image is built only after they pass, and it is pushed only after the security scan.
+- **Function App:** tests run on every build.
 - **Function App:** publishes a `release` folder holding `functionapp.zip` and `appsettings.json` (new `configFile` parameter).
 - **Logic App:** `appsettings.txt` now reaches the artifact; before, it was moved to staging but never published.
 - **MongoDB:** index files are now in the artifact, Node defaults to 20 (16 is end-of-life), and the lint loops skip folders with no `.json` files.
@@ -185,13 +199,13 @@ The original CD ran as Classic release pipelines. These templates express the sa
 - Key Vault-linked variable groups become `AzureKeyVault@2` steps;
 - cloned per-app release definitions become a thin per-app file.
 
-The result is reviewed in pull requests, versioned in Git, and a change is made once for every app. The full mapping is in `diagrams/platform-overview.drawio`, page 2.
+The result is reviewed in pull requests, versioned in Git, and a change is made once for every app. The full mapping is in `diagrams/platform-overview.drawio`, page 3.
 
 ## Diagrams (draw.io, Azure icons)
 
 | File | Pages |
 |---|---|
-| `platform-overview.drawio` | All workloads CI → CD → target; Classic → YAML mapping |
+| `platform-overview.drawio` | Solution on one page; all workloads CI → CD → target; Classic → YAML mapping |
 | `runtime-architecture.drawio` | Runtime architecture (two active regions, hub-spoke, private endpoints, Front Door, VPN); event flow API → Event Grid → Service Bus queue → Function / Logic App |
 | `dotnet-pipeline.drawio` | API CI (4 parallel jobs) |
 | `cd-aks-pipeline.drawio` | API CD promotion, per-stage deploy job, Vault token rotation |
@@ -200,4 +214,4 @@ The result is reviewed in pull requests, versioned in Git, and a change is made 
 | `sql-diagram.drawio` | SQL CI (dacpac); SQL CD (core, shard0 → shard1) |
 | `mongodb-diagram.drawio` | MongoDB CI; MongoDB CD |
 | `sharedcomponent-diagram.drawio` | How the step, job, stage and pipeline templates fit together |
-
+| `aws-target.drawio` | Proposed AWS runtime; proposed AWS delivery flow |

@@ -3,6 +3,6 @@ steps:
     displayName: 'Prepare SonarQube Analysis'
     condition: eq(variables['sonarqube.enableScan'], 'true')
     inputs:
-      SonarQube: '\$(SonarConnection)'
+      SonarQube: '$(SonarConnection)'
       scannerMode: 'MSBuild'
-      projectKey: '\$(SonarProject)'
+      projectKey: '$(SonarProject)'

@@ -94,7 +94,7 @@ jobs:
       - ${{ if eq(parameters.runTests, true) }}:
         - task: DotNetCoreCLI@2
           displayName: 'Dotnet Test'
-          condition: and(succeeded(), or(eq(variables['Build.Reason'], 'PullRequest'), eq(variables['Build.SourceBranch'], 'refs/heads/develop')))
+          condition: succeeded()
           inputs:
             command: 'test'
             projects: '${{ parameters.workingDirectory }}'

@@ -1,8 +1,8 @@
 steps:
   - bash: |
-      if [ -d \$(Build.ArtifactStagingDirectory)/veracode ]
+      if [ -d $(Build.ArtifactStagingDirectory)/veracode ]
       then
-        rm -rf \$(Build.ArtifactStagingDirectory)/veracode
+        rm -rf $(Build.ArtifactStagingDirectory)/veracode
       fi
     displayName: 'Remove veracode dir before scan'
     condition: succeeded()
@@ -19,10 +19,10 @@ steps:
     condition: succeeded()
     inputs:
       command: 'restore'
-      projects: '\$(WorkingDir)/**/*\$(PROJECT_NAME).csproj'
+      projects: '$(WorkingDir)/**/*$(PROJECT_NAME).csproj'
       feedsToUse: 'select'
       includeNuGetOrg: true
-      vstsFeed: '\$(PRIVATE_NUGET_FEED)'
+      vstsFeed: '$(PRIVATE_NUGET_FEED)'
 
   - task: DotNetCoreCLI@2
     displayName: 'dotnet publish'
@@ -30,18 +30,18 @@ steps:
     inputs:
       command: 'publish'
       publishWebProjects: false
-      projects: '\$(WorkingDir)/**/*\$(PROJECT_NAME).csproj'
-      arguments: '-c debug -o \$(Build.ArtifactStagingDirectory)/veracode'
+      projects: '$(WorkingDir)/**/*$(PROJECT_NAME).csproj'
+      arguments: '-c debug -o $(Build.ArtifactStagingDirectory)/veracode'
       zipAfterPublish: false
       modifyOutputPath: false
-      workingDirectory: '\$(WorkingDir)'
+      workingDirectory: '$(WorkingDir)'
 
   - task: ArchiveFiles@2
     displayName: 'Prepare upload artifact'
     condition: succeeded()
     continueOnError: true
     inputs:
-      rootFolderOrFile: '\$(Build.ArtifactStagingDirectory)/veracode'
+      rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/veracode'
       includeRootFolder: false
       archiveType: 'zip'
-      archiveFile: '\$(Build.ArtifactStagingDirectory)/\$(API_NAME)_\$(Build.BuildId).zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/$(API_NAME)_$(Build.BuildId).zip'

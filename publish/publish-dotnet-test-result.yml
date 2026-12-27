@@ -4,6 +4,6 @@ steps:
     condition: eq(variables['dotnetUnitTest.enable'], 'true')
     inputs:
       testResultsFormat: 'VSTest'
-      testResultsFiles: '\$(Agent.TempDirectory)/**/*.trx'
+      testResultsFiles: '$(Agent.TempDirectory)/**/*.trx'
       searchFolder: 
-      testRunTitle: '\$(Build.Repository.Name) unit test - \$(Build.DefinitionName)'
+      testRunTitle: '$(Build.Repository.Name) unit test - $(Build.DefinitionName)'

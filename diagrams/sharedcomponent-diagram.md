@@ -18,7 +18,7 @@ graph LR
     end
 
     subgraph Package["package/"]
-        C1[build-image-buildkit<br/>tag, build, push]
+        C1[build-image-buildkit + push-image<br/>tag, build; push after the scan]
     end
 
     subgraph Publish["publish/"]

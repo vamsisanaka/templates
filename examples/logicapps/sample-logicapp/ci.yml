@@ -4,10 +4,10 @@ name: $(Date:yyyyMMdd)$(Rev:.r)
 
 trigger:
   branches:
-    include: [develop, main, release.*, hotfix/*]
+    include: [main, release.*, hotfix/*]
 pr:
   branches:
-    include: [develop, main]
+    include: [main]
 
 resources:
   repositories:

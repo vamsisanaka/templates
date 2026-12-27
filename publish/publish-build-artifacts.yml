@@ -3,6 +3,6 @@ steps:
     displayName: 'Publish Build Artifacts'
     condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     inputs:
-      PathtoPublish: '\$(WorkingDir)/release'
+      PathtoPublish: '$(WorkingDir)/release'
       ArtifactName: 'release'
       publishLocation: 'Container'

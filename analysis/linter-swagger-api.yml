@@ -5,15 +5,15 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
-        cd \$(WorkingDir)
-        if [ -f \$(WorkingDir)/swagger.json ]
+        cd $(WorkingDir)
+        if [ -f $(WorkingDir)/swagger.json ]
         then
           SwaggerFileCheck="true"
-          echo "##vso[task.setvariable variable=SwaggerFileCheck]\$SwaggerFileCheck"
+          echo "##vso[task.setvariable variable=SwaggerFileCheck]$SwaggerFileCheck"
           echo "swagger.json file exist"
         else
           SwaggerFileCheck="false"
-          echo "##vso[task.setvariable variable=SwaggerFileCheck]\$SwaggerFileCheck"
+          echo "##vso[task.setvariable variable=SwaggerFileCheck]$SwaggerFileCheck"
           echo "swagger.json file not exist"
         fi
 
@@ -30,8 +30,8 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
-        cd \$(WorkingDir)
-        spectral lint swagger.json --format junit --output \$(Build.ArtifactStagingDirectory)/swagger-lint-results.xml
+        cd $(WorkingDir)
+        spectral lint swagger.json --format junit --output $(Build.ArtifactStagingDirectory)/swagger-lint-results.xml
     continueOnError: true
 
   - task: PublishTestResults@2
@@ -39,5 +39,5 @@ steps:
     condition: and(eq(variables['swaggerLinter.enable'], 'true'), eq(variables['SwaggerFileCheck'], 'true'))
     inputs:
       testResultsFormat: 'JUnit'
-      testResultsFiles: '\$(Build.ArtifactStagingDirectory)/swagger-lint-results.xml'
+      testResultsFiles: '$(Build.ArtifactStagingDirectory)/swagger-lint-results.xml'
       testRunTitle: 'Swagger API Linter Results'

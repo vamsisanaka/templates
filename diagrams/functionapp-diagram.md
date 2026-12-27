@@ -11,7 +11,7 @@ graph TB
     SQPrep --> Clean[dotnet clean]
     Clean --> Restore[dotnet restore<br/>nuget.org + optional feed]
     Restore --> Build[dotnet build<br/>--no-restore]
-    Build --> Test1{⚙️ runTests and<br/>PR or develop branch?}
+    Build --> Test1{⚙️ runTests?}
     Test1 -->|Yes| Test[dotnet test<br/>Coverlet coverage, cobertura]
     Test1 -->|No| SQ2
     Test --> SQ2{⚙️ sonarQubeEnabled<br/>and sonarqube.enableScan?}

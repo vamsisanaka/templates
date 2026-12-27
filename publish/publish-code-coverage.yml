@@ -4,6 +4,6 @@ steps:
     condition: or(eq(variables['dotnetUnitTest.enable'], 'true'), eq(variables['angularTest.enable'], 'true'))
     inputs:
       codeCoverageTool: 'Cobertura'
-      summaryFileLocation: '\$(WorkingDir)/coverage/cobertura-coverage.xml'
-      pathToSources: '\$(WorkingDir)'
+      summaryFileLocation: '$(WorkingDir)/coverage/cobertura-coverage.xml'
+      pathToSources: '$(WorkingDir)'
       failIfCoverageEmpty: false

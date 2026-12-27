@@ -1,12 +1,13 @@
 ## 1. .NET Application Pipeline
 
-`job-templates/jobs-template-dotnet.yml` defines four jobs. They have no `dependsOn`, so **they run in parallel**, and **each job decides for itself** whether to run from its own condition. More than one job runs on every build: a PR runs PRBuild + ImageBuild; a develop-branch build runs BuildTestAnalyze + ImageBuild + VeracodeScan.
+`job-templates/jobs-template-dotnet.yml` defines four jobs. A PR runs PRBuild; every other build (`main`, `release.*`, `hotfix/*`) runs BuildTestAnalyze. **ImageBuild waits for whichever test job ran** and starts only if it succeeded. VeracodeScan runs alongside the tests on non-PR builds.
 
 ```mermaid
 graph TB
-    Start([Pipeline triggered]) --> Lane1 & Lane2 & Lane3 & Lane4
+    Start([Pipeline triggered]) --> Lane1 & Lane2 & Lane4
+    Lane1 & Lane2 -->|tests passed| Lane3
 
-    subgraph Lane1["BuildTestAnalyze job · runs when: NOT a PR and branch = develop"]
+    subgraph Lane1["BuildTestAnalyze job · runs when: NOT a PR"]
         direction TB
         L1A[📊 SonarQube Prepare]
         L1B[⚙️ Build & Test .NET<br/>NuGet creds → Restore → Build → Test]
@@ -28,7 +29,7 @@ graph TB
         L2A --> L2B --> L2C --> L2D --> L2E --> L2F
     end
 
-    subgraph Lane3["ImageBuild job · runs on every build"]
+    subgraph Lane3["ImageBuild job · runs after the tests pass"]
         direction TB
         L3T[🏷️ Image Tagging<br/>release.* → releaseVersion<br/>other branches → dev]
         L3Q{Pull Request?}
@@ -39,7 +40,7 @@ graph TB
         L3C[📦 Publish build artifacts<br/>release folder]
         L3T --> L3Q
         L3Q -->|Yes| L3P
-        L3Q -->|No| L3A --> L3U --> L3B --> L3C
+        L3Q -->|No| L3A --> L3B --> L3U --> L3C
     end
 
     subgraph Lane4["VeracodeScan job · runs when: NOT a PR"]
@@ -47,9 +48,7 @@ graph TB
         L4A[🛡️ Restore → Publish → Archive<br/>→ Veracode static scan]
     end
 
-    Lane1 --> Complete([✨ Pipeline complete])
-    Lane2 --> Complete
-    Lane3 --> Complete
+    Lane3 --> Complete([✨ Pipeline complete])
     Lane4 --> Complete
 
     style L1A fill:#F5A623,stroke:#333,stroke-width:2px
@@ -71,4 +70,4 @@ graph TB
 
 **Notes**
 - Steps inside BuildTestAnalyze and PRBuild also check feature variables: `sonarqube.enableScan`, `dotnetUnitTest.enable` and `swaggerLinter.enable`.
-- The image is pushed **before** the Twistlock scan, and ImageBuild doesn't wait for the test jobs. A vulnerable image, or one whose tests failed, can still reach the registry. Moving the scan before the push and adding `dependsOn: BuildTestAnalyze` to ImageBuild would close both gaps.
+- The image is scanned **before** it is pushed, so an image that fails the scan or its tests never reaches the registry.

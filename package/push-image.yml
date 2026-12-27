@@ -1,0 +1,11 @@
+# Runs after the image scan, on the same agent that built the image.
+steps:
+  - task: Bash@3
+    displayName: 'PushImage'
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -e
+        docker push $(IMAGE_NAME):$(RELEASE_VERSION)-$(Build.BuildId)
+        docker push $(IMAGE_NAME):latest

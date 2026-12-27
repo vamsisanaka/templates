@@ -1,9 +1,10 @@
 jobs:
   - job: BuildTestAnalyze
     pool:
-      name: \$(AGENT_POOL)
+      name: $(AGENT_POOL)
       demands: java
-    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+    # main, release.* and hotfix/*: everything that can be released is tested first
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     steps:
       - template: ../analysis/sonar-scan-dotnet.yml
       - template: ../build/build-test-dotnet.yml
@@ -13,7 +14,7 @@ jobs:
       - template: ../analysis/sonar-scan-publish.yml
 
   - job: PRBuild
-    pool: \$(AGENT_POOL)
+    pool: $(AGENT_POOL)
     condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
     steps:
       - template: ../analysis/sonar-scan-dotnet.yml
@@ -24,14 +25,18 @@ jobs:
       - template: ../analysis/sonar-scan-publish.yml
 
   - job: ImageBuild
-    pool: \$(AGENT_POOL)
+    # One of the two test jobs is always skipped (PR or not PR); the other must succeed.
+    dependsOn: [BuildTestAnalyze, PRBuild]
+    condition: and(not(canceled()), in(dependencies.BuildTestAnalyze.result, 'Succeeded', 'SucceededWithIssues', 'Skipped'), in(dependencies.PRBuild.result, 'Succeeded', 'SucceededWithIssues', 'Skipped'))
+    pool: $(AGENT_POOL)
     steps:
       - template: ../package/build-image-buildkit.yml
-      - template: ../analysis/twistlock-scan.yml
+      - template: ../analysis/twistlock-scan.yml   # a failed scan stops the push
+      - template: ../package/push-image.yml
       - template: ../publish/publish-build-artifacts.yml
 
   - job: VeracodeScan
-    pool: \$(AGENT_POOL)
+    pool: $(AGENT_POOL)
     condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     steps:
       - template: ../analysis/veracode-scan-dotnet.yml
