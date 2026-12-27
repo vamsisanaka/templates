@@ -1,0 +1,35 @@
+# SQL CD for sample-db, int only (lower environments). Pipeline name in ADO: sample-db-cd-int
+# Triggered by: sample-db-cd-dev. Triggers: sample-db-cd-qa.
+# In this environment: core deploys in parallel; shard1 starts only after shard0 succeeds.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: dev
+      source: sample-db-cd-dev
+      trigger: true
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-env-artifact.yml@templates
+  parameters:
+    workload: sql
+    appName: sample-db
+    artifactName: sql
+    environment: int
+    serviceConnection: sc-azure-nonprod
+    tagSourceAliases: [dev]
+    workloadParameters:
+      databases:
+        - name: core                    # parallel, doesn't wait for the shards
+          dacpac: Core.dacpac
+        - name: shard0
+          dacpac: Shard.dacpac
+        - name: shard1                  # waits for shard0
+          dacpac: Shard.dacpac
+          dependsOn: [shard0]

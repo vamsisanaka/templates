@@ -1,0 +1,63 @@
+# Apply app settings, zip-deploy, and check a Function App or Logic App (Standard).
+#
+# Order: settings -> code -> health. Settings go first so the new code never starts with old settings.
+# The rendered settings file (contains secrets) is deleted right after it is applied.
+# Rollback: re-run this stage from the previous successful CD run (same artifact, same settings path).
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+  - name: resourceGroup
+    type: string
+  - name: resourceName
+    type: string
+  - name: kind
+    type: string
+    values: [functionapp, logicapp]
+  - name: packageFile
+    type: string
+  - name: settingsFile
+    type: string
+    default: '$(Agent.TempDirectory)/appsettings.rendered.json'
+  - name: healthPath              # optional, e.g. /api/health (anonymous). Empty = state check only.
+    type: string
+    default: ''
+
+steps:
+  - task: AzureCLI@2
+    displayName: 'Deploy ${{ parameters.kind }} ${{ parameters.resourceName }}'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        set -euo pipefail
+        rg='${{ parameters.resourceGroup }}'; name='${{ parameters.resourceName }}'
+        settings='${{ parameters.settingsFile }}'; pkg='${{ parameters.packageFile }}'
+        trap 'rm -f "$settings"' EXIT
+
+        # Logic App (Standard) is also a Microsoft.Web/sites resource, so the webapp command covers both
+        echo "Applying app settings"
+        az webapp config appsettings set -g "$rg" -n "$name" --settings @"$settings" -o none
+        rm -f "$settings"
+
+        echo "Deploying $(basename "$pkg")"
+        if [ '${{ parameters.kind }}' = 'functionapp' ]; then
+          az functionapp deployment source config-zip -g "$rg" -n "$name" --src "$pkg" --timeout 600 -o none
+        else
+          az logicapp deployment source config-zip -g "$rg" -n "$name" --src "$pkg" -o none
+        fi
+
+        state=$(az webapp show -g "$rg" -n "$name" --query state -o tsv)
+        echo "State: $state"
+        [ "$state" = "Running" ] || { echo "##vso[task.logissue type=error]$name is $state"; exit 1; }
+
+        if [ -n '${{ parameters.healthPath }}' ]; then
+          host=$(az webapp show -g "$rg" -n "$name" --query defaultHostName -o tsv)
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://${host}${{ parameters.healthPath }}" || true)
+            [ "$code" = "200" ] && { echo "Health OK"; exit 0; }
+            echo "Health attempt $i: HTTP $code"; sleep 15
+          done
+          echo "##vso[task.logissue type=error]Health check failed"; exit 1
+        fi

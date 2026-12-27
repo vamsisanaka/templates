@@ -1,0 +1,29 @@
+# Upper CD for catalog-mongo: stage -> perf -> hotfix -> prod. Pipeline name in ADO: catalog-mongo-cd-upper
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: lower                   # normal release, after lower CD passes qa
+      source: catalog-mongo-cd-lower
+      trigger:
+        branches:
+          include: [main, release.*]
+        stages: [qa]
+    - pipeline: ci                      # prod fix: hotfix/* builds enter at hotfix
+      source: catalog-mongo-ci
+      trigger:
+        branches:
+          include: [hotfix/*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-upper-artifact.yml@templates
+  parameters:
+    workload: mongodb
+    appName: catalog-mongo
+    artifactName: MongoDbArtifacts

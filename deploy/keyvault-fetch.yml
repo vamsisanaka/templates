@@ -1,0 +1,30 @@
+# Read secrets and configuration for one environment from that environment's Azure Key Vault.
+#
+# One Key Vault per environment (kv-<app>-<env>), so the same secret names hold different values in
+# dev, qa, prod... Each secret becomes a secret pipeline variable with the same name, e.g.
+# $(sql-deploy-password). Values are masked in logs and are only visible to steps that map them in `env`.
+#
+# What lives in Key Vault per workload:
+#   Function App / Logic App : app secrets that replace #{TOKENS}# in the app's config file
+#   SQL (3 shards)           : sql-server, sql-shard-1-db .. sql-shard-3-db, sql-deploy-user, sql-deploy-password
+#   MongoDB (Cosmos DB)      : cosmos-account, cosmos-resource-group, cosmos-database
+# For SQL and Cosmos DB these values decide, at deploy time, which server/account/database the
+# deployment targets, so one pipeline definition serves every environment.
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+  - name: keyVaultName
+    type: string
+  - name: secretsFilter            # comma-separated secret names, or '*' for all
+    type: string
+    default: '*'
+
+steps:
+  - task: AzureKeyVault@2
+    displayName: 'Key Vault: ${{ parameters.keyVaultName }}'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      KeyVaultName: '${{ parameters.keyVaultName }}'
+      SecretsFilter: '${{ parameters.secretsFilter }}'
+      RunAsPreJob: false

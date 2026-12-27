@@ -1,0 +1,114 @@
+# Scheduled Vault token rotation for the CD pipelines (about every 60 days).
+#
+# For each environment's variable group (vault-dev ... vault-prod):
+#   1. Create a new Vault token from the token role, using the current token.
+#   2. Check the new token works (lookup-self) before touching anything.
+#   3. Write it into the variable group as a secret through the Azure DevOps REST API.
+#   4. Leave the old token to expire on its own TTL, so a deploy already running isn't cut off.
+# On any failure, the pipeline fails and posts to the team channel. The old token keeps working
+# (its TTL is longer than the rotation interval), so a failed rotation never breaks deploys.
+#
+# Prerequisites:
+#   - Vault token role `cd-pipelines` with the deploy policies; token TTL 75d (> 60-day rotation + buffer)
+#   - The project's build service identity is Administrator on each vault-<env> variable group
+#   - Variable group `rotation-settings` with TEAMS_WEBHOOK_URL (secret)
+
+trigger: none
+pr: none
+
+schedules:
+  # Azure DevOps has no "every N days" schedule; 06:00 UTC on the 1st of every second month is ~60 days.
+  - cron: '0 6 1 */2 *'
+    displayName: 'Rotate Vault tokens (~every 60 days)'
+    branches:
+      include: [main]
+    always: true           # run even when nothing has changed in the repo
+
+parameters:
+  - name: environments
+    type: object
+    default: [dev, int, qa, stage, perf, hotfix, prod]
+  - name: tokenRole
+    type: string
+    default: 'cd-pipelines'
+  - name: tokenTtl
+    type: string
+    default: '1800h'       # 75 days
+
+variables:
+  - group: rotation-settings
+
+pool:
+  name: 'Linux-Deploy-Pool'
+
+jobs:
+  - ${{ each env in parameters.environments }}:
+    - job: rotate_${{ env }}
+      displayName: 'Rotate vault-${{ env }}'
+      variables:
+        - group: vault-${{ env }}          # VAULT_ADDR, VAULT_TOKEN (current)
+      steps:
+        - checkout: none
+
+        - task: Bash@3
+          displayName: 'Create, verify and store new token'
+          env:
+            VAULT_TOKEN: $(VAULT_TOKEN)
+            VAULT_ADDR: $(VAULT_ADDR)
+            ADO_TOKEN: $(System.AccessToken)
+            ORG_URL: $(System.CollectionUri)
+            PROJECT: $(System.TeamProject)
+            GROUP_NAME: vault-${{ env }}
+          inputs:
+            targetType: 'inline'
+            script: |
+              set -euo pipefail
+
+              # 1. New token from the role, created with the current token
+              new_token=$(curl -sS --fail -X POST \
+                -H "X-Vault-Token: ${VAULT_TOKEN}" \
+                -d '{"ttl": "${{ parameters.tokenTtl }}", "renewable": true, "display_name": "ado-${{ env }}"}' \
+                "${VAULT_ADDR}/v1/auth/token/create/${{ parameters.tokenRole }}" | jq -er '.auth.client_token')
+              echo "##vso[task.setvariable variable=NEW_TOKEN;issecret=true]${new_token}"
+
+              # 2. Verify before storing it
+              expiry=$(curl -sS --fail -H "X-Vault-Token: ${new_token}" \
+                "${VAULT_ADDR}/v1/auth/token/lookup-self" | jq -er '.data.expire_time')
+              echo "New token for ${{ env }} is valid until ${expiry}"
+
+              # 3. Update the variable group (read it, replace VAULT_TOKEN, write it back)
+              api="${ORG_URL}${PROJECT}/_apis/distributedtask/variablegroups"
+              group=$(curl -sS --fail -u ":${ADO_TOKEN}" \
+                "${api}?groupName=${GROUP_NAME}&api-version=7.1" | jq -er '.value[0]')
+              group_id=$(echo "$group" | jq -er '.id')
+
+              echo "$group" | jq --arg t "$new_token" '
+                .variables.VAULT_TOKEN = {value: $t, isSecret: true}
+                | .variableGroupProjectReferences = (.variableGroupProjectReferences // [])
+                | {name, description, type, variables, variableGroupProjectReferences}' \
+                > "$(Agent.TempDirectory)/group.json"
+
+              curl -sS --fail -X PUT -u ":${ADO_TOKEN}" \
+                -H "Content-Type: application/json" \
+                --data @"$(Agent.TempDirectory)/group.json" \
+                "${api}/${group_id}?api-version=7.1" > /dev/null
+              rm -f "$(Agent.TempDirectory)/group.json"
+              echo "vault-${{ env }} updated; the old token expires on its own TTL"
+
+  - job: notify
+    displayName: 'Notify on failure'
+    dependsOn:
+      - ${{ each env in parameters.environments }}:
+        - rotate_${{ env }}
+    condition: failed()
+    steps:
+      - checkout: none
+      - task: Bash@3
+        displayName: 'Post to Teams'
+        env:
+          WEBHOOK: $(TEAMS_WEBHOOK_URL)
+        inputs:
+          targetType: 'inline'
+          script: |
+            msg="Vault token rotation failed in $(Build.DefinitionName) run $(Build.BuildNumber). Current tokens are still valid; check $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)"
+            curl -sS --fail -H "Content-Type: application/json" -d "$(jq -n --arg t "$msg" '{text: $t}')" "$WEBHOOK"

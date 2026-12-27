@@ -1,0 +1,24 @@
+# CI for sample-logicapp (logicapp). Pipeline name in ADO: sample-logicapp-ci
+# The run name becomes the release version every CD stage shows.
+name: $(Date:yyyyMMdd)$(Rev:.r)
+
+trigger:
+  branches:
+    include: [develop, main, release.*, hotfix/*]
+pr:
+  branches:
+    include: [develop, main]
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+jobs:
+  - template: job-templates/jobs-template-logicapp.yml@templates
+    parameters:
+      workingDirectory: 'src/SampleLogicApp'
+      projectFile: 'SampleLogicApp.csproj'
+      artifactName: logicapp

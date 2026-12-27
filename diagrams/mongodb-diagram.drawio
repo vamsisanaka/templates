@@ -1,0 +1,215 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="page-1" name="MongoDB CI">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style='font-size:18px'&gt;MongoDB pipeline&lt;/b&gt;&lt;br&gt;&lt;code&gt;job-templates/jobs-template-mongodb.yml&lt;/code&gt; · one job · steps run one after another (lint is sequential, not parallel)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="10" width="1200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="Start: code push or PR" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#9013FE;strokeColor=#333333;fontColor=#FFFFFF;" parent="1" vertex="1">
+          <mxGeometry x="430.0" y="80" width="180" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Use Node.js&lt;br&gt;&lt;font size=1&gt;parameter · default 20.x&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="158" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="npm install -g jsonlint" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="246" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="Lint collections&lt;br&gt;&lt;font size=1&gt;*.json in working dir&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="334" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="Lint indexes&lt;br&gt;&lt;font size=1&gt;indexes/*.json&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="422" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="Pull Request?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656;" parent="1" vertex="1">
+          <mxGeometry x="425.0" y="510" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="Copy **/*-collections.yml, **/indexes/*.json&lt;br&gt;+ **/workflow.json to staging" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="624" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="Publish MongoDB artifacts" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="405.0" y="712" width="230" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="End" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#9013FE;strokeColor=#333333;fontColor=#FFFFFF;" parent="1" vertex="1">
+          <mxGeometry x="430.0" y="800" width="180" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c3" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c6" target="c7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c7" target="c8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c8" target="c9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c9" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c7" target="c10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="550.0" />
+              <mxPoint x="710" y="822.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" value="Azure Repos" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="150" y="66" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="Azure Pipelines" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="150" y="150" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c20" target="c21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c21" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="MongoDB / Cosmos DB for MongoDB&lt;br&gt;(deploy target, shown for context)" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/databases/Azure_Cosmos_DB.svg;" parent="1" vertex="1">
+          <mxGeometry x="200" y="708" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" value="artifact" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c9" target="c24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="&lt;b&gt;Changed:&lt;/b&gt; default Node 16 (end-of-life) → 20; index files now ship in the artifact for the CD; lint steps skip cleanly when a folder has no .json files." style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="800" y="334" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="Legend" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="900" y="80" width="230" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="Setup step" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="910" y="108" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="Validation" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="910" y="136" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="Publish / artifact" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="910" y="164" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="Condition" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="910" y="192" width="210" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-2" name="MongoDB CD">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style='font-size:18px'&gt;MongoDB (Azure Cosmos DB for MongoDB) – Continuous Delivery&lt;/b&gt;&lt;br&gt;&lt;code&gt;pipelines/cd-lower-artifact.yml&lt;/code&gt; + &lt;code&gt;cd-upper-artifact.yml&lt;/code&gt; (workload: mongodb) · the target account and database come from Key Vault at run time" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="10" width="1600" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&amp;lt;app&amp;gt;-ci&lt;br&gt;collections + indexes" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="40" y="136" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Lower CD · cd-lower-artifact.yml" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F3F9FF;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="150" y="90" width="560" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;dev&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="170" y="140" width="140" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;int&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="350" y="140" width="140" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;qa&lt;/b&gt; ✋" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="530" y="140" width="140" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c5" target="c6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="Upper CD · cd-upper-artifact.yml" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F3F9FF;strokeColor=#0078D4;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="760" y="90" width="860" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;b&gt;stage&lt;/b&gt; ✋" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="780" y="140" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;perf&lt;/b&gt; ✋" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="990" y="140" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;hotfix&lt;/b&gt; ✋" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1200" y="140" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;prod&lt;/b&gt; ✋" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1410" y="140" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c10" target="c11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c11" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c12" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="alias ci" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c2" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="qa ✓ → alias lower" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c6" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="hotfix/* CI build&lt;br&gt;(skips stage, perf)" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/Branch.svg;" parent="1" vertex="1">
+          <mxGeometry x="1680" y="86" width="44" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D6B656;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c19" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="Every stage = one deployment job · job-templates/jobs-template-cd-mongodb.yml" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#FBF7FD;strokeColor=#9673A6;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="290" width="1940" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="&lt;b&gt;1. Download artifact&lt;/b&gt;&lt;br&gt;*-collections.yml + indexes/*.json&lt;br&gt;&lt;font size=1&gt;deploy/download-release-artifact.yml&lt;/font&gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="90" y="350" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;2. Key Vault&lt;/b&gt; kv-&amp;lt;app&amp;gt;-&amp;lt;env&amp;gt;&lt;br&gt;cosmos-account · cosmos-resource-group&lt;br&gt;cosmos-database → &lt;i&gt;which resource to deploy to&lt;/i&gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/security/Key_Vaults.svg;" parent="1" vertex="1">
+          <mxGeometry x="420" y="350" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;3. Database&lt;/b&gt;&lt;br&gt;&lt;font size=1&gt;create if missing&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="690" y="350" width="170" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;4. Collections&lt;/b&gt;&lt;br&gt;&lt;font size=1&gt;new: create with shardKey (+ throughput)&lt;br&gt;existing: update index set&lt;br&gt;deploy/deploy-cosmos-mongo.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="910" y="345" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="&lt;b&gt;5. Verify&lt;/b&gt;&lt;br&gt;every collection in the files exists&lt;br&gt;Cosmos DB account (from Key Vault)" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/databases/Azure_Cosmos_DB.svg;" parent="1" vertex="1">
+          <mxGeometry x="1290" y="350" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c22" target="c23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c23" target="c24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c24" target="c25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c25" target="c26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="&lt;b&gt;catalog-collections.yml&lt;/b&gt;&lt;br&gt;collections:&lt;br&gt;&amp;nbsp;- name: products&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;shardKey: categoryId&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;indexes: indexes/products.json&lt;br&gt;&lt;br&gt;&lt;b&gt;indexes/products.json&lt;/b&gt; (az format)&lt;br&gt;[{&quot;key&quot;: {&quot;keys&quot;: [&quot;_id&quot;]}}, {&quot;key&quot;: {&quot;keys&quot;: [&quot;categoryId&quot;]}}]" style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="20" y="580" width="420" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="&lt;b&gt;Notes&lt;/b&gt;&lt;br&gt;• Shard key is set on create and can't change.&lt;br&gt;• An index update &lt;b&gt;replaces&lt;/b&gt; the collection's index set, so list every index.&lt;br&gt;• CI change: jobs-template-mongodb.yml now ships indexes/*.json and defaults to Node 20." style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="470" y="580" width="420" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="&lt;b&gt;Example wiring&lt;/b&gt;&lt;br&gt;examples/mongodb/catalog-mongo/&lt;br&gt;ci.yml · cd-lower.yml · cd-upper.yml" style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="920" y="580" width="330" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,9 @@
+# Collections for the catalog database. The account and database come from Key Vault per environment.
+collections:
+  - name: products
+    shardKey: categoryId
+    indexes: indexes/products.json
+  - name: inventory
+    shardKey: sku
+    throughput: 400
+    indexes: indexes/inventory.json

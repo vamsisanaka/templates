@@ -1,0 +1,98 @@
+# One deployment job for one environment.
+#
+# Uses a shared Azure DevOps *environment* per tier (dev, int, qa, stage, perf, hotfix, prod).
+# Approvals are configured once on qa, stage, perf, hotfix and prod and apply to all APIs, and every
+# deploy is recorded in that environment's history.
+#
+# Image tag: the run name of the pipeline that triggered this run (CI or lower CD), which always
+# equals the image tag (<version>-<buildId>), so every stage deploys the exact image CI built.
+# Order inside the job: Vault -> render -> deploy -> smoke test. All steps share one agent, so the
+# Vault secrets file never leaves the job.
+
+parameters:
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: azureServiceConnection
+    type: string
+  - name: resourceGroup
+    type: string
+  - name: clusterName
+    type: string
+  - name: namespace
+    type: string
+  - name: baseUrl
+    type: string
+  - name: imageRepository
+    type: string
+  - name: poolName
+    type: string
+    default: '$(AGENT_POOL)'
+  - name: tagSourceAliases       # pipeline resource aliases that can trigger this run, e.g. [ci] or [lower, ci]
+    type: object
+    default: [ci]
+
+jobs:
+  - deployment: Deploy_${{ replace(parameters.environment, '-', '_') }}
+    displayName: 'Deploy ${{ parameters.appName }} to ${{ parameters.environment }}'
+    pool:
+      name: ${{ parameters.poolName }}
+    environment: '${{ parameters.environment }}'
+    variables:
+      - group: vault-${{ parameters.environment }}      # VAULT_ADDR, VAULT_TOKEN (secret)
+      - name: APP_NAME
+        value: ${{ parameters.appName }}
+      - name: ENVIRONMENT
+        value: ${{ parameters.environment }}
+      - name: NAMESPACE
+        value: ${{ parameters.namespace }}
+      - name: IMAGE_NAME
+        value: ${{ parameters.imageRepository }}        # <acr>.azurecr.io/<path>/<app>
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - download: none
+
+            # Resolve the image tag from whichever pipeline triggered this run
+            - task: Bash@3
+              displayName: 'Resolve image tag'
+              env:
+                TRIGGER_ALIAS: $(Resources.TriggeringAlias)
+                ${{ each alias in parameters.tagSourceAliases }}:
+                  RUN_NAME_${{ alias }}: $(resources.pipeline.${{ alias }}.runName)
+              inputs:
+                targetType: 'inline'
+                script: |
+                  set -euo pipefail
+                  alias="${TRIGGER_ALIAS:-${{ parameters.tagSourceAliases[0] }}}"
+                  var="RUN_NAME_${alias}"
+                  tag="${!var:-}"
+                  [ -n "$tag" ] || { echo "##vso[task.logissue type=error]No image tag from '${alias}'"; exit 1; }
+                  echo "Deploying ${IMAGE_NAME}:${tag} (triggered by ${alias})"
+                  echo "##vso[task.setvariable variable=IMAGE_TAG]${tag}"
+                  # Name this run after the tag, so a pipeline triggered by this one (upper CD) gets it too
+                  echo "##vso[build.updatebuildnumber]${tag}"
+
+            - template: ../deploy/vault-fetch.yml
+              parameters:
+                appName: ${{ parameters.appName }}
+                environment: ${{ parameters.environment }}
+
+            - template: ../deploy/render-manifests.yml
+              parameters:
+                environment: ${{ parameters.environment }}
+
+            - template: ../deploy/deploy-aks.yml
+              parameters:
+                azureServiceConnection: ${{ parameters.azureServiceConnection }}
+                resourceGroup: ${{ parameters.resourceGroup }}
+                clusterName: ${{ parameters.clusterName }}
+                namespace: ${{ parameters.namespace }}
+                appName: ${{ parameters.appName }}
+                environment: ${{ parameters.environment }}
+
+            - template: ../deploy/smoke-test.yml
+              parameters:
+                baseUrl: ${{ parameters.baseUrl }}

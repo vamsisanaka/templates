@@ -31,6 +31,9 @@ parameters:
   - name: nugetFeedUrl
     type: string
     default: ''
+  - name: configFile               # app settings with #{TOKENS}#, replaced from Key Vault during CD
+    type: string
+    default: 'release/appsettings.json'
   - name: agentPool
     type: string
     default: 'ubuntu-latest'
@@ -164,14 +167,23 @@ jobs:
           rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/functionapp'
           includeRootFolder: false
           archiveType: 'zip'
-          archiveFile: '$(Build.ArtifactStagingDirectory)/functionapp.zip'
+          archiveFile: '$(Build.ArtifactStagingDirectory)/release/functionapp.zip'
           replaceExistingArchive: true
+
+      # Add the app config file (tokens, no secrets) next to the zip for the CD
+      - task: CopyFiles@2
+        displayName: 'Copy app config for CD'
+        inputs:
+          SourceFolder: '${{ parameters.workingDirectory }}'
+          Contents: '${{ parameters.configFile }}'
+          TargetFolder: '$(Build.ArtifactStagingDirectory)/release'
+          flattenFolders: true
 
       # Publish Build Artifacts
       - task: PublishBuildArtifacts@1
         displayName: 'Publish Build Artifacts'
         condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
         inputs:
-          PathtoPublish: '$(Build.ArtifactStagingDirectory)/functionapp.zip'
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)/release'
           ArtifactName: '${{ parameters.artifactName }}'
           publishLocation: 'Container'

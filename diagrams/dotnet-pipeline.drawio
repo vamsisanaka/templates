@@ -1,0 +1,238 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="page-1" name=".NET API CI (jobs-template-dotnet)">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style='font-size:18px'&gt;.NET API – Continuous Integration&lt;/b&gt;&lt;br&gt;Azure DevOps YAML · &lt;code&gt;job-templates/jobs-template-dotnet.yml&lt;/code&gt; · 4 jobs, no &lt;code&gt;dependsOn&lt;/code&gt; → they run in parallel; each job gates itself with its own condition." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="10" width="1300" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="Developer" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/identity/Users.svg;" parent="1" vertex="1">
+          <mxGeometry x="30" y="120" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Azure Repos&lt;br&gt;app repo" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="30" y="270" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="push: develop / release.* / hotfix/*&lt;br&gt;or Pull Request" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/Branch.svg;" parent="1" vertex="1">
+          <mxGeometry x="30" y="420" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="Azure Pipelines&lt;br&gt;CI run&lt;br&gt;&lt;i&gt;extends job template&lt;/i&gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="190" y="270" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="git push / PR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="CI trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c3" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1" source="c4" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="BuildTestAnalyze job · condition: NOT PR AND branch = refs/heads/develop" style="swimlane;horizontal=1;startSize=26;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;fillColor=#EEF5FF;swimlaneFillColor=#EEF5FF;strokeColor=#6C8EBF;rounded=1;arcSize=2;align=left;spacingLeft=8;" parent="1" vertex="1">
+          <mxGeometry x="330" y="80" width="1220" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="PRBuild job · condition: Build.Reason = PullRequest" style="swimlane;horizontal=1;startSize=26;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;fillColor=#EEF5FF;swimlaneFillColor=#EEF5FF;strokeColor=#6C8EBF;rounded=1;arcSize=2;align=left;spacingLeft=8;" parent="1" vertex="1">
+          <mxGeometry x="330" y="250" width="1220" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="SonarQube Prepare&lt;br&gt;&lt;font size=1&gt;analysis/sonar-scan-dotnet.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="350" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="Build &amp;amp; Test .NET&lt;br&gt;&lt;font size=1&gt;NuGet auth → restore → build → test&lt;br&gt;build/build-test-dotnet.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="550" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="Install &amp;amp; publish code coverage&lt;br&gt;&lt;font size=1&gt;other/install-publish-dotnet-code-coverage.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="750" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="Publish test results&lt;br&gt;&lt;font size=1&gt;publish/publish-dotnet-test-result.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="950" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="Swagger lint (Spectral)&lt;br&gt;&lt;font size=1&gt;analysis/linter-swagger-api.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1150" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="SonarQube Analyze + Quality Gate&lt;br&gt;&lt;font size=1&gt;analysis/sonar-scan-publish.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1350" y="125" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c11" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c12" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c13" target="c14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c14" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c15" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="SonarQube Prepare&lt;br&gt;&lt;font size=1&gt;analysis/sonar-scan-dotnet.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="350" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="Build &amp;amp; Test .NET&lt;br&gt;&lt;font size=1&gt;NuGet auth → restore → build → test&lt;br&gt;build/build-test-dotnet.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="550" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="Install &amp;amp; publish code coverage&lt;br&gt;&lt;font size=1&gt;other/install-publish-dotnet-code-coverage.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="750" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="Publish test results&lt;br&gt;&lt;font size=1&gt;publish/publish-dotnet-test-result.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="950" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="Swagger lint (Spectral)&lt;br&gt;&lt;font size=1&gt;analysis/linter-swagger-api.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1150" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="SonarQube Analyze + Quality Gate&lt;br&gt;&lt;font size=1&gt;analysis/sonar-scan-publish.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1350" y="295" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c22" target="c23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c23" target="c24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c24" target="c25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c25" target="c26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c26" target="c27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="ImageBuild job · runs on every build (no condition)" style="swimlane;horizontal=1;startSize=26;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;fillColor=#F1FAEE;swimlaneFillColor=#F1FAEE;strokeColor=#82B366;rounded=1;arcSize=2;align=left;spacingLeft=8;" parent="1" vertex="1">
+          <mxGeometry x="330" y="420" width="1220" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="Image tagging&lt;br&gt;&lt;font size=1&gt;release.* → releaseVersion&lt;br&gt;other → dev&lt;br&gt;package/build-image-buildkit.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="350" y="510" width="170" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="Pull&lt;br&gt;Request?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFF2CC;strokeColor=#D6B656;" parent="1" vertex="1">
+          <mxGeometry x="550" y="513" width="110" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="PR image build&lt;br&gt;&lt;font size=1&gt;tag pr-&amp;lt;number&amp;gt; · not pushed&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="550" y="610" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="BuildKit build&lt;br&gt;&lt;font size=1&gt;cache-from :latest&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="710" y="520" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="Azure Container&lt;br&gt;Registry&lt;br&gt;&lt;b&gt;:&amp;lt;ver&amp;gt;-&amp;lt;buildId&amp;gt;&lt;/b&gt;&lt;br&gt;+ :latest" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/containers/Container_Registries.svg;" parent="1" vertex="1">
+          <mxGeometry x="930" y="516" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" value="Twistlock image scan&lt;br&gt;&lt;font size=1&gt;→ Prisma Cloud · if twistlock.enableScan&lt;br&gt;analysis/twistlock-scan.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#F8CECC;strokeColor=#B85450;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="516" width="170" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" value="Publish build artifacts&lt;br&gt;&lt;font size=1&gt;publish/publish-build-artifacts.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="1340" y="520" width="180" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e41" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c34" target="c35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e42" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c35" target="c36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e43" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c35" target="c37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e44" value="push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c37" target="c38">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e45" value="scan pushed image" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c38" target="c39">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c39" target="c40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" value="VeracodeScan job · condition: NOT PR" style="swimlane;horizontal=1;startSize=26;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;fillColor=#FDF0EF;swimlaneFillColor=#FDF0EF;strokeColor=#B85450;rounded=1;arcSize=2;align=left;spacingLeft=8;" parent="1" vertex="1">
+          <mxGeometry x="330" y="700" width="1220" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" value="dotnet restore" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="350" y="750" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" value="dotnet publish" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="540" y="750" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" value="Archive" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="730" y="750" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" value="Veracode upload &amp;amp; static scan&lt;br&gt;&lt;font size=1&gt;analysis/veracode-scan-dotnet.yml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#F8CECC;strokeColor=#B85450;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="920" y="745" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e52" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c48" target="c49">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c49" target="c50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e54" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c50" target="c51">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e56" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e57" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e58" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" value="Quality &amp;amp; security services" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="1595" y="80" width="220" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="c60" value="SonarQube server" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="120" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c61" value="Spectral (OpenAPI ruleset)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="190" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c62" value="Prisma Cloud / Twistlock" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="260" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c63" value="Veracode platform" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="330" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c64" value="NuGet feed (credentials)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1610" y="400" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c16" target="c60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e66" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D79B00;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" parent="1" edge="1" source="c27" target="c60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c67" value="&lt;b&gt;CD pipelines&lt;/b&gt;&lt;br&gt;pipeline-resource trigger&lt;br&gt;runName = image tag&lt;br&gt;(see cd-pipeline.drawio)" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="1670" y="640" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e68" value="CI run completes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c40" target="c67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c69" value="&lt;b&gt;Feature switches&lt;/b&gt; (variables): sonarqube.enableScan, dotnetUnitTest.enable, swaggerLinter.enable, twistlock.enableScan.&lt;br&gt;&lt;br&gt;&lt;b&gt;Typical runs&lt;/b&gt;&lt;br&gt;• PR → PRBuild + ImageBuild (pr-N, not pushed)&lt;br&gt;• develop → BuildTestAnalyze + ImageBuild + VeracodeScan&lt;br&gt;• release.* / hotfix/* → ImageBuild + VeracodeScan" style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="20" y="560" width="290" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c70" value="&lt;b&gt;Known gaps in the template&lt;/b&gt;&lt;br&gt;• Image is pushed &lt;b&gt;before&lt;/b&gt; the Twistlock scan.&lt;br&gt;• ImageBuild doesn't wait for test jobs (no dependsOn).&lt;br&gt;Fix: scan before push; ImageBuild dependsOn BuildTestAnalyze." style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;verticalAlign=top;fillColor=#FFF9B1;strokeColor=#B3A100;" parent="1" vertex="1">
+          <mxGeometry x="20" y="750" width="290" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c71" value="Legend" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="880" width="230" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c72" value="Build / package" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="30" y="908" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c73" value="Code quality" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="30" y="936" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c74" value="Security scan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#F8CECC;strokeColor=#B85450;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="30" y="964" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c75" value="Publish / artifact" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="30" y="992" width="210" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c76" value="3rd-party tool (no Azure icon)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="30" y="1020" width="210" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

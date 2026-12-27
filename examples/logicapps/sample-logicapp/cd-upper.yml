@@ -1,0 +1,31 @@
+# Upper CD for sample-logicapp: stage -> perf -> hotfix -> prod. Pipeline name in ADO: sample-logicapp-cd-upper
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: lower                   # normal release, after lower CD passes qa
+      source: sample-logicapp-cd-lower
+      trigger:
+        branches:
+          include: [main, release.*]
+        stages: [qa]
+    - pipeline: ci                      # prod fix: hotfix/* builds enter at hotfix
+      source: sample-logicapp-ci
+      trigger:
+        branches:
+          include: [hotfix/*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-upper-artifact.yml@templates
+  parameters:
+    workload: logicapp
+    appName: sample-logicapp
+    artifactName: logicapp
+    workloadParameters:
+      secretNames: [servicebus-connection, sql-core-connection, sql-shard0-connection, sql-shard1-connection, cosmos-connection, servicebus-queue-name]

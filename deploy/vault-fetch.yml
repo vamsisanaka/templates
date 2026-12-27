@@ -1,0 +1,57 @@
+# Fetch application config and secrets from HashiCorp Vault (KV v2) for one environment.
+#
+# Two paths per app/env:
+#   <kvMount>/data/<appName>/<environment>/config   -> non-secret values, rendered into manifests
+#   <kvMount>/data/<appName>/<environment>/secrets  -> secret values, written to a K8s Secret file
+#
+# Auth: Vault token stored as a secret variable (VAULT_TOKEN) in an Azure DevOps variable group.
+# Nothing read from Vault is printed: config values become pipeline variables, secrets are written
+# to a 0600 env file under Agent.TempDirectory and also registered as masked (issecret) variables.
+
+parameters:
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: vaultAddr
+    type: string
+    default: '$(VAULT_ADDR)'
+  - name: kvMount
+    type: string
+    default: 'secret'
+
+steps:
+  - task: Bash@3
+    displayName: 'Vault: fetch config and secrets (${{ parameters.environment }})'
+    env:
+      VAULT_TOKEN: $(VAULT_TOKEN)          # secret variables must be mapped explicitly
+      VAULT_ADDR: ${{ parameters.vaultAddr }}
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        base="${VAULT_ADDR}/v1/${{ parameters.kvMount }}/data/${{ parameters.appName }}/${{ parameters.environment }}"
+
+        fetch() {
+          curl -sS --fail -H "X-Vault-Token: ${VAULT_TOKEN}" "$1" | jq -er '.data.data'
+        }
+
+        # Non-secret config -> pipeline variables used by the token replacement step
+        fetch "${base}/config" > "$(Agent.TempDirectory)/config.json"
+        for key in $(jq -r 'keys[]' "$(Agent.TempDirectory)/config.json"); do
+          value=$(jq -r --arg k "$key" '.[$k]' "$(Agent.TempDirectory)/config.json")
+          echo "##vso[task.setvariable variable=${key}]${value}"
+        done
+        echo "Loaded $(jq 'length' "$(Agent.TempDirectory)/config.json") config keys"
+
+        # Secrets -> masked variables + env file for the K8s Secret (never echoed)
+        umask 077
+        fetch "${base}/secrets" > "$(Agent.TempDirectory)/secrets.json"
+        jq -r 'to_entries[] | "\(.key)=\(.value)"' "$(Agent.TempDirectory)/secrets.json" \
+          > "$(Agent.TempDirectory)/app-secrets.env"
+        for key in $(jq -r 'keys[]' "$(Agent.TempDirectory)/secrets.json"); do
+          value=$(jq -r --arg k "$key" '.[$k]' "$(Agent.TempDirectory)/secrets.json")
+          echo "##vso[task.setvariable variable=${key};issecret=true]${value}"
+        done
+        rm -f "$(Agent.TempDirectory)/secrets.json"
+        echo "Loaded $(wc -l < "$(Agent.TempDirectory)/app-secrets.env") secret keys"

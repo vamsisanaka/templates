@@ -1,0 +1,69 @@
+# SQL database CI: build the SDK-style SQL projects into dacpacs and publish them together.
+#
+# One artifact holds every dacpac the CD needs, e.g. Core.dacpac (core database) and Shard.dacpac
+# (deployed to shard0 and shard1). If all three databases share one schema, list one project.
+# Uses Microsoft.Build.Sql (SDK-style .sqlproj), which builds on Linux agents with `dotnet build`.
+# The build itself validates the schema: broken references or syntax errors fail it.
+# Artifact: <artifactName>/*.dacpac (published only when the build is not a PR).
+
+parameters:
+  - name: workingDirectory
+    type: string
+  - name: projectFiles              # e.g. [Db.Core/Core.sqlproj, Db.Shard/Shard.sqlproj]
+    type: object
+  - name: dotnetVersion
+    type: string
+    default: '8.x'
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+  - name: artifactName
+    type: string
+    default: 'sql'
+  - name: agentPool
+    type: string
+    default: 'ubuntu-latest'
+
+jobs:
+  - job: SqlBuild
+    displayName: 'SQL Build (dacpac)'
+    pool:
+      vmImage: ${{ parameters.agentPool }}
+    steps:
+      - task: UseDotNet@2
+        displayName: 'Use .NET SDK ${{ parameters.dotnetVersion }}'
+        inputs:
+          packageType: 'sdk'
+          version: '${{ parameters.dotnetVersion }}'
+
+      - ${{ each proj in parameters.projectFiles }}:
+        - task: DotNetCoreCLI@2
+          displayName: 'Build ${{ proj }}'
+          inputs:
+            command: 'build'
+            projects: '${{ parameters.workingDirectory }}/${{ proj }}'
+            arguments: '-c ${{ parameters.buildConfiguration }}'
+
+      - task: CopyFiles@2
+        displayName: 'Copy dacpac to staging'
+        inputs:
+          SourceFolder: '${{ parameters.workingDirectory }}'
+          Contents: '**/bin/${{ parameters.buildConfiguration }}/**/*.dacpac'
+          TargetFolder: '$(Build.ArtifactStagingDirectory)/sql'
+          flattenFolders: true
+
+      - task: Bash@3
+        displayName: 'Check dacpac exists'
+        inputs:
+          targetType: 'inline'
+          script: |
+            set -euo pipefail
+            ls -l "$(Build.ArtifactStagingDirectory)/sql"/*.dacpac
+
+      - task: PublishBuildArtifacts@1
+        displayName: 'Publish dacpac'
+        condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+        inputs:
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)/sql'
+          ArtifactName: '${{ parameters.artifactName }}'
+          publishLocation: 'Container'

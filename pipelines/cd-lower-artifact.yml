@@ -1,0 +1,52 @@
+# Lower CD for artifact-based workloads: dev -> int -> qa (approval).
+# Shared by every Function App, Logic App, SQL database and MongoDB through `extends`
+# (see examples/functionapps, examples/logicapps, examples/sql, examples/mongodb).
+# hotfix/* CI builds skip this pipeline; they go straight to cd-upper-artifact.yml at hotfix.
+
+parameters:
+  - name: workload
+    type: string
+    values: [functionapp, logicapp, sql, mongodb]
+  - name: appName
+    type: string
+  - name: artifactName
+    type: string
+  - name: workloadParameters        # e.g. secretNames + healthPath (apps), dacpacFile + shards (sql)
+    type: object
+    default: {}
+
+variables:
+  - name: AGENT_POOL
+    value: 'Linux-Deploy-Pool'       # self-hosted, in the VNet: reaches private SQL / Cosmos / Key Vault endpoints
+
+stages:
+  - template: ../stage-templates/stages-cd-chain-artifact.yml
+    parameters:
+      appName: ${{ parameters.appName }}
+      artifactName: ${{ parameters.artifactName }}
+      tagSourceAliases: [ci]
+      ${{ if eq(parameters.workload, 'functionapp') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-appservice.yml
+        resourceNamePattern: 'func-{app}-{env}'
+      ${{ if eq(parameters.workload, 'logicapp') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-appservice.yml
+        resourceNamePattern: 'logic-{app}-{env}'
+      ${{ if eq(parameters.workload, 'sql') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-sql.yml
+      ${{ if eq(parameters.workload, 'mongodb') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-mongodb.yml
+      jobParameters:
+        ${{ if in(parameters.workload, 'functionapp', 'logicapp') }}:
+          kind: ${{ parameters.workload }}
+        ${{ insert }}: ${{ parameters.workloadParameters }}
+      environments:
+        - name: dev
+          condition: not(startsWith(variables['resources.pipeline.ci.sourceBranch'], 'refs/heads/hotfix/'))
+          serviceConnection: sc-azure-nonprod
+          republishArtifact: true        # hands the artifact on to the upper CD
+        - name: int
+          previous: dev
+          serviceConnection: sc-azure-nonprod
+        - name: qa                      # approval
+          previous: int
+          serviceConnection: sc-azure-nonprod

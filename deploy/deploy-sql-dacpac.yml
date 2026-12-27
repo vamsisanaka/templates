@@ -1,0 +1,89 @@
+# Deploy a dacpac to ONE Azure SQL database (one of: core, shard0, shard1).
+#
+# The target comes from the environment's Key Vault at run time (keyvault-fetch.yml), so the same
+# pipeline deploys to the right server and database in every environment:
+#   sql-server                 e.g. sql-<system>-qa.database.windows.net
+#   sql-<database>-db          e.g. sql-shard0-db = <system>-qa-shard0
+#   sql-deploy-user / sql-deploy-password
+#
+# Two steps per database:
+#   1. Preflight: DeployReport. Fails on any possible-data-loss alert, before anything changes.
+#      The report (schema diff only, no secrets) is published as an artifact.
+#   2. Publish, with BlockOnPossibleDataLoss as a second guard.
+# The agent must reach the SQL server (self-hosted pool in the VNet / private endpoint).
+
+parameters:
+  - name: database                  # key used in Key Vault secret names: core, shard0, shard1
+    type: string
+  - name: dacpacFile
+    type: string
+  - name: publishArguments
+    type: string
+    default: '/p:BlockOnPossibleDataLoss=true /p:DropObjectsNotInSource=false /p:GenerateSmartDefaults=true'
+  - name: sqlpackageVersion
+    type: string
+    default: '170.*'
+
+steps:
+  - task: UseDotNet@2
+    displayName: 'Use .NET 8 SDK (for sqlpackage)'
+    inputs:
+      packageType: 'sdk'
+      version: '8.x'
+
+  - task: Bash@3
+    displayName: 'Install sqlpackage'
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        dotnet tool install --global microsoft.sqlpackage --version '${{ parameters.sqlpackageVersion }}' \
+          || dotnet tool update --global microsoft.sqlpackage --version '${{ parameters.sqlpackageVersion }}'
+        echo "##vso[task.prependpath]$HOME/.dotnet/tools"
+
+  - task: Bash@3
+    displayName: 'Preflight: DeployReport (${{ parameters.database }})'
+    env:
+      SQL_SERVER: $(sql-server)
+      SQL_DB: $(sql-${{ parameters.database }}-db)
+      SQL_USER: $(sql-deploy-user)
+      SQL_PASSWORD: $(sql-deploy-password)
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        out="$(Build.ArtifactStagingDirectory)/sql-reports"; mkdir -p "$out"
+        report="$out/${{ parameters.database }}.xml"
+        echo "Target database: $SQL_DB"
+        sqlpackage /Action:DeployReport /SourceFile:'${{ parameters.dacpacFile }}' \
+          /TargetServerName:"$SQL_SERVER" /TargetDatabaseName:"$SQL_DB" \
+          /TargetUser:"$SQL_USER" /TargetPassword:"$SQL_PASSWORD" /TargetEncryptConnection:True \
+          /OutputPath:"$report" ${{ parameters.publishArguments }}
+        echo "Planned operations: $(grep -c '<Operation ' "$report" || true)"
+        if grep -q '<Alert Name="DataIssue"' "$report"; then
+          echo "##vso[task.logissue type=error]Possible data loss on ${{ parameters.database }}, see the deploy report"
+          exit 1
+        fi
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish deploy report'
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/sql-reports'
+      artifact: 'sql-report-$(Environment.Name)-${{ parameters.database }}-$(System.JobAttempt)'
+
+  - task: Bash@3
+    displayName: 'Publish dacpac (${{ parameters.database }})'
+    env:
+      SQL_SERVER: $(sql-server)
+      SQL_DB: $(sql-${{ parameters.database }}-db)
+      SQL_USER: $(sql-deploy-user)
+      SQL_PASSWORD: $(sql-deploy-password)
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        sqlpackage /Action:Publish /SourceFile:'${{ parameters.dacpacFile }}' \
+          /TargetServerName:"$SQL_SERVER" /TargetDatabaseName:"$SQL_DB" \
+          /TargetUser:"$SQL_USER" /TargetPassword:"$SQL_PASSWORD" /TargetEncryptConnection:True \
+          ${{ parameters.publishArguments }}

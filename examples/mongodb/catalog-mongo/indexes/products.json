@@ -1,0 +1,5 @@
+[
+  {"key": {"keys": ["_id"]}},
+  {"key": {"keys": ["categoryId"]}},
+  {"key": {"keys": ["name"]}}
+]

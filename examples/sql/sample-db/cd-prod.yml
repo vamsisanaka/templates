@@ -1,0 +1,35 @@
+# SQL CD for sample-db, prod only (upper environments). Pipeline name in ADO: sample-db-cd-prod
+# Triggered by: sample-db-cd-hotfix. Approval check on the 'prod' environment.
+# In this environment: core deploys in parallel; shard1 starts only after shard0 succeeds.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: hotfix
+      source: sample-db-cd-hotfix
+      trigger: true
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-env-artifact.yml@templates
+  parameters:
+    workload: sql
+    appName: sample-db
+    artifactName: sql
+    environment: prod
+    serviceConnection: sc-azure-prod
+    tagSourceAliases: [hotfix]
+    workloadParameters:
+      databases:
+        - name: core                    # parallel, doesn't wait for the shards
+          dacpac: Core.dacpac
+        - name: shard0
+          dacpac: Shard.dacpac
+        - name: shard1                  # waits for shard0
+          dacpac: Shard.dacpac
+          dependsOn: [shard0]

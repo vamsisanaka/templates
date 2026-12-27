@@ -1,0 +1,64 @@
+# Lives in the separate k8s-manifests repo under apps/<app>/. Placeholder tokens are filled at deploy time
+# from the CI run (image) and Vault config (everything else). Secrets come from <app>-secrets.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: #{APP_NAME}#
+  labels:
+    app: #{APP_NAME}#
+    env: #{ENVIRONMENT}#
+spec:
+  # No `replicas:` here: the HPA owns the replica count, so a deploy doesn't reset it.
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: #{APP_NAME}#
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0          # never drop below desired capacity during a deploy
+  template:
+    metadata:
+      labels:
+        app: #{APP_NAME}#
+        env: #{ENVIRONMENT}#
+        version: "#{IMAGE_TAG}#"
+      annotations:
+        prometheus.io/scrape: "true"       # scraped by Prometheus -> Grafana dashboards
+        prometheus.io/port: "#{METRICS_PORT}#"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: #{APP_NAME}#
+          image: #{IMAGE_NAME}#:#{IMAGE_TAG}#
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: #{APP_PORT}#
+          envFrom:
+            - configMapRef:
+                name: #{APP_NAME}#-config
+            - secretRef:
+                name: #{APP_NAME}#-secrets
+          resources:
+            requests:
+              cpu: "#{CPU_REQUEST}#"
+              memory: "#{MEMORY_REQUEST}#"
+            limits:
+              cpu: "#{CPU_LIMIT}#"
+              memory: "#{MEMORY_LIMIT}#"
+          readinessProbe:
+            httpGet: { path: /health/ready, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+      # Pulls use the AKS kubelet identity (AcrPull role on the ACR), so no registry password in the cluster.

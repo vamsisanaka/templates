@@ -1,0 +1,95 @@
+# One deployment job for a Function App or Logic App (Standard) in one environment.
+#
+# Steps: download the CI artifact -> Key Vault (kv-<app>-<env>) -> replace #{TOKENS}# in the app
+# config file -> apply app settings + zip deploy -> health check.
+#
+# Artifact layout (from the CI job templates):
+#   functionapp: functionapp.zip + appsettings.json  (format json)
+#   logicapp:    logicapp.zip    + appsettings.txt   (format keyvalue)
+#
+# Shared parameters (passed by stage-templates/stages-cd-chain-artifact.yml to every workload):
+# appName, environment, azureServiceConnection, keyVaultName, resourceGroup, resourceName,
+# artifactName, tagSourceAliases, republishArtifact, poolName.
+
+parameters:
+  # shared
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: azureServiceConnection
+    type: string
+  - name: keyVaultName
+    type: string
+  - name: resourceGroup
+    type: string
+  - name: resourceName
+    type: string
+  - name: artifactName
+    type: string
+  - name: tagSourceAliases
+    type: object
+    default: [ci]
+  - name: republishArtifact
+    type: boolean
+    default: false
+  - name: poolName
+    type: string
+    default: '$(AGENT_POOL)'
+  # workload
+  - name: kind
+    type: string
+    values: [functionapp, logicapp]
+  - name: secretNames               # Key Vault secrets used as #{TOKENS}# in the config file
+    type: object
+    default: []
+  - name: healthPath
+    type: string
+    default: ''
+
+jobs:
+  - deployment: Deploy_${{ replace(parameters.environment, '-', '_') }}
+    displayName: 'Deploy ${{ parameters.appName }} (${{ parameters.kind }}) to ${{ parameters.environment }}'
+    pool:
+      name: ${{ parameters.poolName }}
+    environment: '${{ parameters.environment }}'
+    variables:
+      - name: APP_NAME
+        value: ${{ parameters.appName }}
+      - name: ENVIRONMENT
+        value: ${{ parameters.environment }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - template: ../deploy/download-release-artifact.yml
+              parameters:
+                artifactName: ${{ parameters.artifactName }}
+                tagSourceAliases: ${{ parameters.tagSourceAliases }}
+                republish: ${{ parameters.republishArtifact }}
+
+            - template: ../deploy/keyvault-fetch.yml
+              parameters:
+                azureServiceConnection: ${{ parameters.azureServiceConnection }}
+                keyVaultName: ${{ parameters.keyVaultName }}
+                ${{ if gt(length(parameters.secretNames), 0) }}:
+                  secretsFilter: ${{ join(',', parameters.secretNames) }}
+
+            - template: ../deploy/replace-config-tokens.yml
+              parameters:
+                secretNames: ${{ parameters.secretNames }}
+                ${{ if eq(parameters.kind, 'functionapp') }}:
+                  configFile: '$(Pipeline.Workspace)/release/appsettings.json'
+                  format: json
+                ${{ else }}:
+                  configFile: '$(Pipeline.Workspace)/release/appsettings.txt'
+                  format: keyvalue
+
+            - template: ../deploy/deploy-appservice-zip.yml
+              parameters:
+                azureServiceConnection: ${{ parameters.azureServiceConnection }}
+                resourceGroup: ${{ parameters.resourceGroup }}
+                resourceName: ${{ parameters.resourceName }}
+                kind: ${{ parameters.kind }}
+                packageFile: '$(Pipeline.Workspace)/release/${{ parameters.kind }}.zip'
+                healthPath: ${{ parameters.healthPath }}

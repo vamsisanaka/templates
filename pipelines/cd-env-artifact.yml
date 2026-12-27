@@ -1,0 +1,56 @@
+# CD pipeline for ONE environment (used by SQL: one pipeline per environment).
+#
+# Each environment pipeline is triggered by the previous environment's pipeline, so the chain is
+#   lower: <app>-cd-dev -> <app>-cd-int -> <app>-cd-qa
+#   upper: <app>-cd-stage -> <app>-cd-perf -> <app>-cd-hotfix -> <app>-cd-prod
+# and a hotfix/* CI build triggers <app>-cd-hotfix directly.
+# Every environment pipeline re-publishes the artifact it deployed, so the next one downloads it from
+# whichever run triggered it, and keeps the CI run name, so every run shows the same release version.
+# Approvals stay on the shared ADO environments (qa, stage, perf, hotfix, prod).
+
+parameters:
+  - name: workload
+    type: string
+    values: [functionapp, logicapp, sql, mongodb]
+  - name: appName
+    type: string
+  - name: artifactName
+    type: string
+  - name: environment
+    type: string
+  - name: serviceConnection
+    type: string
+  - name: tagSourceAliases          # aliases of the pipeline resources that can trigger this pipeline
+    type: object
+  - name: workloadParameters
+    type: object
+    default: {}
+
+variables:
+  - name: AGENT_POOL
+    value: 'Linux-Deploy-Pool'
+
+stages:
+  - template: ../stage-templates/stages-cd-chain-artifact.yml
+    parameters:
+      appName: ${{ parameters.appName }}
+      artifactName: ${{ parameters.artifactName }}
+      tagSourceAliases: ${{ parameters.tagSourceAliases }}
+      ${{ if eq(parameters.workload, 'functionapp') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-appservice.yml
+        resourceNamePattern: 'func-{app}-{env}'
+      ${{ if eq(parameters.workload, 'logicapp') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-appservice.yml
+        resourceNamePattern: 'logic-{app}-{env}'
+      ${{ if eq(parameters.workload, 'sql') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-sql.yml
+      ${{ if eq(parameters.workload, 'mongodb') }}:
+        jobTemplate: ../job-templates/jobs-template-cd-mongodb.yml
+      jobParameters:
+        ${{ if in(parameters.workload, 'functionapp', 'logicapp') }}:
+          kind: ${{ parameters.workload }}
+        ${{ insert }}: ${{ parameters.workloadParameters }}
+      environments:
+        - name: ${{ parameters.environment }}
+          serviceConnection: ${{ parameters.serviceConnection }}
+          republishArtifact: true       # hand the artifact on to the next environment's pipeline

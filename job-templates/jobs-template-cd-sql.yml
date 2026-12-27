@@ -1,0 +1,75 @@
+# SQL deployment for one environment: one deployment job per database.
+#
+# Databases (names resolved from Key Vault at run time, e.g. <system>-<env>-shard0):
+#   core    no dependsOn: runs in parallel with the shards, never waits for them
+#   shard0  first shard
+#   shard1  depends on shard0: starts only after shard0 deployed successfully
+# Each entry: name (Key Vault key), dacpac (file in the CI artifact), dependsOn (optional list).
+# Every job: download artifact -> Key Vault -> DeployReport preflight -> publish.
+# resourceGroup / resourceName are part of the shared interface but unused here.
+
+parameters:
+  # shared
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: azureServiceConnection
+    type: string
+  - name: keyVaultName
+    type: string
+  - name: resourceGroup
+    type: string
+    default: ''
+  - name: resourceName
+    type: string
+    default: ''
+  - name: artifactName
+    type: string
+  - name: tagSourceAliases
+    type: object
+    default: [ci]
+  - name: republishArtifact
+    type: boolean
+    default: false
+  - name: poolName
+    type: string
+    default: '$(AGENT_POOL)'
+  # workload
+  - name: databases
+    type: object
+
+jobs:
+  - ${{ each db in parameters.databases }}:
+    - deployment: Deploy_${{ db.name }}
+      displayName: 'Deploy ${{ db.name }} to ${{ parameters.environment }}'
+      ${{ if db.dependsOn }}:
+        dependsOn:
+          - ${{ each d in db.dependsOn }}:
+            - Deploy_${{ d }}
+      ${{ else }}:
+        dependsOn: []
+      pool:
+        name: ${{ parameters.poolName }}
+      environment: '${{ parameters.environment }}'
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+              - template: ../deploy/download-release-artifact.yml
+                parameters:
+                  artifactName: ${{ parameters.artifactName }}
+                  tagSourceAliases: ${{ parameters.tagSourceAliases }}
+                  # only one job hands the artifact on to the upper CD
+                  republish: ${{ and(parameters.republishArtifact, eq(db.name, parameters.databases[0].name)) }}
+
+              - template: ../deploy/keyvault-fetch.yml
+                parameters:
+                  azureServiceConnection: ${{ parameters.azureServiceConnection }}
+                  keyVaultName: ${{ parameters.keyVaultName }}
+                  secretsFilter: 'sql-server,sql-${{ db.name }}-db,sql-deploy-user,sql-deploy-password'
+
+              - template: ../deploy/deploy-sql-dacpac.yml
+                parameters:
+                  database: ${{ db.name }}
+                  dacpacFile: '$(Pipeline.Workspace)/release/${{ db.dacpac }}'

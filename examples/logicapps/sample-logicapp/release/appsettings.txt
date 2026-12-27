@@ -1,0 +1,11 @@
+# Logic App (Standard) app settings. #{TOKENS}# are filled from Key Vault (kv-sample-logicapp-<env>).
+# connections.json / parameters.json reference these with @appsetting('NAME').
+FUNCTIONS_WORKER_RUNTIME=node
+APP_KIND=workflowApp
+serviceBus_connectionString=#{SERVICEBUS_CONNECTION}#
+sql_core_connectionString=#{SQL_CORE_CONNECTION}#
+sql_shard0_connectionString=#{SQL_SHARD0_CONNECTION}#
+sql_shard1_connectionString=#{SQL_SHARD1_CONNECTION}#
+cosmos_connectionString=#{COSMOS_CONNECTION}#
+serviceBus_queueName=#{SERVICEBUS_QUEUE_NAME}#
+WORKFLOWS_ENVIRONMENT=#{ENVIRONMENT}#

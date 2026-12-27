@@ -1,0 +1,79 @@
+# Replace #{TOKEN}# placeholders in an app config file and write it out as App Service settings.
+#
+# Used by Function Apps (release/appsettings.json) and Logic Apps (release/appsettings.txt).
+# Token lookup order:
+#   1. Key Vault secret: secret "sql-connection" fills #{SQL_CONNECTION}#
+#      (each secret must be listed in `secretNames` so it can be mapped into the step's env)
+#   2. Any pipeline variable / environment variable with the token's name, e.g. #{ENVIRONMENT}#
+# The step fails on any unresolved token, or on a secret Key Vault didn't return.
+#
+# Input formats:
+#   json      : {"KEY": "value", ...}         (Function App)
+#   keyvalue  : KEY=value, one per line, # comments allowed   (Logic App)
+# Output: [{"name": .., "value": .., "slotSetting": false}] in $(Agent.TempDirectory), readable only
+# by the agent user. deploy-appservice-zip.yml applies it and deletes it.
+
+parameters:
+  - name: configFile
+    type: string
+  - name: format
+    type: string
+    values: [json, keyvalue]
+  - name: secretNames
+    type: object
+    default: []
+  - name: outputFile
+    type: string
+    default: '$(Agent.TempDirectory)/appsettings.rendered.json'
+
+steps:
+  - task: Bash@3
+    displayName: 'Replace config tokens (${{ parameters.format }})'
+    env:
+      ${{ each s in parameters.secretNames }}:
+        KV_${{ upper(replace(s, '-', '_')) }}: $(${{ s }})
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        umask 077
+        python3 - "${{ parameters.configFile }}" "${{ parameters.format }}" "${{ parameters.outputFile }}" <<'PY'
+        import json, os, re, sys
+        src, fmt, out = sys.argv[1:4]
+        text = open(src).read()
+        token = re.compile(r"#\{([A-Za-z0-9_]+)\}#")
+        missing = set()
+
+        def lookup(name):
+            v = os.environ.get("KV_" + name)
+            if v is not None and v.startswith("$("):
+                missing.add(name + " (not returned by Key Vault)"); return None
+            return v if v is not None else os.environ.get(name)
+
+        def render(s):
+            def sub(m):
+                v = lookup(m.group(1))
+                if v is None:
+                    missing.add(m.group(1)); return m.group(0)
+                return v
+            return token.sub(sub, s)
+
+        if fmt == "json":
+            settings = {k: render(str(v)) for k, v in json.loads(text).items()}
+        else:
+            settings = {}
+            for n, line in enumerate(text.splitlines(), 1):
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" not in line:
+                    sys.exit(f"{src}:{n}: expected KEY=value")
+                k, v = line.split("=", 1)
+                settings[k.strip()] = render(v.strip())
+
+        if missing:
+            sys.exit("Unresolved tokens: " + ", ".join(sorted(missing)))
+        with open(out, "w") as f:
+            json.dump([{"name": k, "value": v, "slotSetting": False} for k, v in settings.items()], f)
+        print(f"Rendered {len(settings)} settings: " + ", ".join(sorted(settings)))
+        PY

@@ -41,7 +41,8 @@ jobs:
            
             # Validate appsettings.txt exists
             if [ -f ${{ parameters.workingDirectory }}/release/appsettings.txt ]; then
-              mv ${{ parameters.workingDirectory }}/release/appsettings.txt $(Build.ArtifactStagingDirectory)/appsettings.txt
+              mkdir -p $(Build.ArtifactStagingDirectory)/release
+              mv ${{ parameters.workingDirectory }}/release/appsettings.txt $(Build.ArtifactStagingDirectory)/release/appsettings.txt
             else
               echo "${{ parameters.workingDirectory }}/release/appsettings.txt not exist. Please provide the valid path"
               exit 1
@@ -79,7 +80,7 @@ jobs:
           rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/logicapp'
           includeRootFolder: false
           archiveType: 'zip'
-          archiveFile: '$(Build.ArtifactStagingDirectory)/logicapp.zip'
+          archiveFile: '$(Build.ArtifactStagingDirectory)/release/logicapp.zip'
           replaceExistingArchive: true
 
       # Remove logicapp build dir after Archive
@@ -97,6 +98,6 @@ jobs:
         displayName: 'Publish Build Artifacts'
         condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
         inputs:
-          PathtoPublish: '$(Build.ArtifactStagingDirectory)/logicapp.zip'
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)/release'   # logicapp.zip + appsettings.txt
           ArtifactName: '${{ parameters.artifactName }}'
           publishLocation: 'Container'

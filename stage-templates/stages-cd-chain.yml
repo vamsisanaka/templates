@@ -1,0 +1,45 @@
+# A sequential chain of environment stages. Each stage depends on the one before it; nothing runs in parallel.
+#
+# Each environment entry:
+#   name, serviceConnection, resourceGroup, clusterName, baseUrl
+#   condition (optional): extra condition for the FIRST stage of the chain, e.g. to skip it for hotfix builds
+#   entryCondition (optional): lets a later stage start even when the stages before it were skipped
+#                              (used by hotfix/* builds, which start the upper pipeline at hotfix)
+
+parameters:
+  - name: appName
+    type: string
+  - name: imageRepository
+    type: string
+  - name: environments
+    type: object
+  - name: tagSourceAliases
+    type: object
+    default: [ci]
+
+stages:
+  - ${{ each env in parameters.environments }}:
+    - stage: ${{ replace(env.name, '-', '_') }}
+      displayName: '${{ env.name }}'
+      ${{ if env.previous }}:
+        dependsOn: ${{ env.previous }}
+        ${{ if env.entryCondition }}:
+          condition: or(succeeded(), and(${{ env.entryCondition }}, eq(dependencies.${{ env.previous }}.result, 'Skipped')))
+        ${{ else }}:
+          condition: succeeded()
+      ${{ else }}:
+        dependsOn: []
+        ${{ if env.condition }}:
+          condition: ${{ env.condition }}
+      jobs:
+        - template: ../job-templates/jobs-template-cd-aks.yml
+          parameters:
+            appName: ${{ parameters.appName }}
+            imageRepository: ${{ parameters.imageRepository }}
+            environment: ${{ env.name }}
+            azureServiceConnection: ${{ env.serviceConnection }}
+            resourceGroup: ${{ env.resourceGroup }}
+            clusterName: ${{ env.clusterName }}
+            namespace: ${{ parameters.appName }}-${{ env.name }}
+            baseUrl: ${{ replace(env.baseUrl, '{app}', parameters.appName) }}
+            tagSourceAliases: ${{ parameters.tagSourceAliases }}

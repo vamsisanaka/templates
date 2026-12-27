@@ -1,0 +1,79 @@
+# Create or update MongoDB collections and indexes in Azure Cosmos DB for MongoDB.
+#
+# The target account, resource group and database come from the environment's Key Vault at run time
+# (keyvault-fetch.yml): cosmos-account, cosmos-resource-group, cosmos-database.
+#
+# Input (from the MongoDB CI artifact):
+#   <name>-collections.yml
+#     collections:
+#       - name: orders
+#         shardKey: customerId          # required on create; can't change afterwards
+#         throughput: 400               # optional (omit for shared/database throughput)
+#         indexes: indexes/orders.json  # relative to the yml file; az index format: [{"key": {"keys": ["_id"]}}, ...]
+#
+# Idempotent: existing collections get their index set updated, new ones are created.
+# Note: updating indexes REPLACES the collection's index set, so every index must be in the file.
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+  - name: artifactPath
+    type: string
+    default: '$(Pipeline.Workspace)/release'
+
+steps:
+  - task: AzureCLI@2
+    displayName: 'Deploy collections and indexes'
+    env:
+      COSMOS_ACCOUNT: $(cosmos-account)
+      COSMOS_RG: $(cosmos-resource-group)
+      COSMOS_DB: $(cosmos-database)
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        set -euo pipefail
+        python3 -m pip install --quiet --user pyyaml
+        python3 - '${{ parameters.artifactPath }}' <<'PY'
+        import glob, json, os, subprocess, sys, yaml
+        root = sys.argv[1]
+        acct, rg, db = os.environ["COSMOS_ACCOUNT"], os.environ["COSMOS_RG"], os.environ["COSMOS_DB"]
+        base = ["-g", rg, "-a", acct]
+
+        def az(*args, check=True):
+            r = subprocess.run(["az", *args, "-o", "json"], capture_output=True, text=True)
+            if check and r.returncode:
+                sys.exit(r.stderr)
+            return r
+
+        if az("cosmosdb", "mongodb", "database", "show", *base, "-n", db, check=False).returncode:
+            print(f"create database {db}")
+            az("cosmosdb", "mongodb", "database", "create", *base, "-n", db)
+
+        files = sorted(glob.glob(os.path.join(root, "**", "*-collections.yml"), recursive=True))
+        if not files:
+            sys.exit("No *-collections.yml in the artifact")
+        wanted = []
+        for f in files:
+            for c in (yaml.safe_load(open(f)) or {}).get("collections", []):
+                name = c["name"]; wanted.append(name)
+                idx = ["--idx", "@" + os.path.join(os.path.dirname(f), c["indexes"])] if c.get("indexes") else []
+                exists = az("cosmosdb", "mongodb", "collection", "show", *base, "-d", db, "-n", name,
+                            check=False).returncode == 0
+                if exists:
+                    print(f"update indexes: {name}")
+                    if idx:
+                        az("cosmosdb", "mongodb", "collection", "update", *base, "-d", db, "-n", name, *idx)
+                else:
+                    print(f"create collection: {name} (shard key {c['shardKey']})")
+                    tp = ["--throughput", str(c["throughput"])] if c.get("throughput") else []
+                    az("cosmosdb", "mongodb", "collection", "create", *base, "-d", db, "-n", name,
+                       "--shard", c["shardKey"], *idx, *tp)
+
+        have = {c["name"] for c in json.loads(az("cosmosdb", "mongodb", "collection", "list", *base, "-d", db).stdout)}
+        missing = sorted(set(wanted) - have)
+        if missing:
+            sys.exit("Missing after deploy: " + ", ".join(missing))
+        print(f"OK: {len(wanted)} collections present in {db}")
+        PY

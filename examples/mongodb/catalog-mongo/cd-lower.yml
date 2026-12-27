@@ -1,0 +1,23 @@
+# Lower CD for catalog-mongo: dev -> int -> qa. Pipeline name in ADO: catalog-mongo-cd-lower
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: ci
+      source: catalog-mongo-ci
+      trigger:
+        branches:
+          include: [main, release.*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-lower-artifact.yml@templates
+  parameters:
+    workload: mongodb
+    appName: catalog-mongo
+    artifactName: MongoDbArtifacts

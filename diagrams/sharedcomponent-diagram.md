@@ -1,51 +1,63 @@
-Shared Components Architecture
+## Shared Components Architecture
+
+Templates are layered: **step templates** (one task group each) → **job templates** → **stage/pipeline templates** → the app's own pipeline. Only the .NET job template and the CD templates are built from shared step templates; the Function App, Logic App and MongoDB job templates are self-contained.
 
 ```mermaid
 graph LR
-    subgraph "Analysis Components"
-        A1[SonarQube Scan]
-        A2[Swagger Linter]
-        A3[Twistlock Scan]
-        A4[Veracode Scan]
+    subgraph Analysis["analysis/"]
+        A1[sonar-scan-dotnet<br/>Sonar prepare]
+        A5[sonar-scan-publish<br/>Analyze + Quality Gate]
+        A2[linter-swagger-api<br/>Spectral]
+        A3[twistlock-scan]
+        A4[veracode-scan-dotnet]
     end
-    
-    subgraph "Build Components"
-        B1[Build & Test .NET]
-        B2[Restore Dependencies]
-        B3[Compile Code]
+
+    subgraph Build["build/ · other/"]
+        B1[build-test-dotnet<br/>NuGet creds, restore,<br/>build, test]
+        B2[install-publish-dotnet-<br/>code-coverage]
     end
-    
-    subgraph "Package Components"
-        C1[Docker BuildKit]
-        C2[Archive Files]
-        C3[Create ZIP]
+
+    subgraph Package["package/"]
+        C1[build-image-buildkit<br/>tag, build, push]
     end
-    
-    subgraph "Publish Components"
-        D1[Publish Artifacts]
-        D2[Publish Coverage]
-        D3[Publish Test Results]
+
+    subgraph Publish["publish/"]
+        D1[publish-build-artifacts]
+        D3[publish-dotnet-test-result]
+        D2[publish-code-coverage<br/>not used yet]
     end
-    
-    B1 --> A1
-    B1 --> D3
-    B3 --> C1
-    C1 --> A3
-    C2 --> D1
-    C3 --> D1
-    A1 --> D2
-    
+
+    subgraph Deploy["deploy/"]
+        E1[vault-fetch]
+        E2[render-manifests]
+        E3[deploy-aks]
+        E4[smoke-test]
+    end
+
+    subgraph Jobs["job-templates/"]
+        J1[jobs-template-dotnet]
+        J2[jobs-template-cd-aks]
+        J3[functionapp · logicapp · mongodb<br/>self-contained]
+    end
+
+    J1 --> A1 & B1 & B2 & D3 & A2 & A5
+    J1 --> C1 & A3 & D1
+    J1 --> A4
+    J2 --> E1 & E2 & E3 & E4
+
     style A1 fill:#F5A623
+    style A5 fill:#F5A623
     style A2 fill:#F5A623
-    style A3 fill:#D0021B
-    style A4 fill:#D0021B
+    style A3 fill:#D0021B,color:#fff
+    style A4 fill:#D0021B,color:#fff
     style B1 fill:#4A90E2
     style B2 fill:#4A90E2
-    style B3 fill:#4A90E2
     style C1 fill:#7ED321
-    style C2 fill:#7ED321
-    style C3 fill:#7ED321
-    style D1 fill:#9013FE
-    style D2 fill:#9013FE
-    style D3 fill:#9013FE
+    style D1 fill:#9013FE,color:#fff
+    style D2 fill:#9013FE,color:#fff
+    style D3 fill:#9013FE,color:#fff
+    style E1 fill:#50E3C2
+    style E2 fill:#50E3C2
+    style E3 fill:#50E3C2
+    style E4 fill:#50E3C2
 ```

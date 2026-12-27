@@ -1,0 +1,32 @@
+# Upper CD for one API: stage -> perf -> hotfix -> prod.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: lower                   # normal release: starts after lower CD succeeds
+      source: sample-api-cd-lower
+      trigger:
+        branches:
+          include: [main, release.*]
+        stages: [qa]                    # only once qa (approved) has succeeded
+    - pipeline: ci                      # prod issue: hotfix/* builds come straight here
+      source: sample-api-ci
+      trigger:
+        branches:
+          include: [hotfix/*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+    - repository: k8s-manifests
+      type: git
+      name: YourOrg/k8s-manifests
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-upper.yml@templates
+  parameters:
+    appName: sample-api
+    imageRepository: myacr.azurecr.io/platform/sample-api

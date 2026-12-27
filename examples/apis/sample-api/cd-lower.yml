@@ -1,0 +1,26 @@
+# Lower CD for one API. Copy per API (33 APIs = 33 of these files) and change two values.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: ci                      # CI run name = image tag
+      source: sample-api-ci
+      trigger:
+        branches:
+          include: [main, release.*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+    - repository: k8s-manifests
+      type: git
+      name: YourOrg/k8s-manifests
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-lower.yml@templates
+  parameters:
+    appName: sample-api
+    imageRepository: myacr.azurecr.io/platform/sample-api

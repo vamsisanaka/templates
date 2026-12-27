@@ -1,0 +1,35 @@
+# SQL CD for sample-db, stage only (upper environments). Pipeline name in ADO: sample-db-cd-stage
+# Triggered by: sample-db-cd-qa. Triggers: sample-db-cd-perf. Approval check on the 'stage' environment.
+# In this environment: core deploys in parallel; shard1 starts only after shard0 succeeds.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: qa
+      source: sample-db-cd-qa
+      trigger: true
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-env-artifact.yml@templates
+  parameters:
+    workload: sql
+    appName: sample-db
+    artifactName: sql
+    environment: stage
+    serviceConnection: sc-azure-preprod
+    tagSourceAliases: [qa]
+    workloadParameters:
+      databases:
+        - name: core                    # parallel, doesn't wait for the shards
+          dacpac: Core.dacpac
+        - name: shard0
+          dacpac: Shard.dacpac
+        - name: shard1                  # waits for shard0
+          dacpac: Shard.dacpac
+          dependsOn: [shard0]

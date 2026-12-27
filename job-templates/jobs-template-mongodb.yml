@@ -6,7 +6,7 @@ parameters:
     type: string
   - name: nodeVersion
     type: string
-    default: '16.x'
+    default: '20.x'
   - name: artifactName
     type: string
     default: 'MongoDbArtifacts'
@@ -40,6 +40,7 @@ jobs:
           script: |
             echo "******************** LOOKING FOR *.json FILES in WorkingDir ********************************"
             cd ${{ parameters.workingDirectory }}
+            shopt -s nullglob   # no matching files is fine (e.g. collections defined only in yml)
             for file in *.json; do
               echo "Performing syntax validation on $file"
               jsonlint "$file" -q
@@ -52,6 +53,7 @@ jobs:
           script: |
             echo "******************** LOOKING FOR *.json FILES in indexes directory ********************************"
             cd ${{ parameters.workingDirectory }}/indexes
+            shopt -s nullglob   # no matching files is fine (e.g. collections defined only in yml)
             for file in *.json; do
               echo "Performing syntax validation on $file"
               jsonlint "$file" -q
@@ -65,6 +67,7 @@ jobs:
           SourceFolder: '${{ parameters.workingDirectory }}'
           Contents: |
             **/*-collections.yml
+            **/indexes/*.json
             **/workflow.json
           TargetFolder: '$(Build.ArtifactStagingDirectory)/mongodb'
           OverWrite: true

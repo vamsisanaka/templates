@@ -1,0 +1,38 @@
+# Post-deploy smoke test: health endpoint plus a list of API checks.
+# Each line in the checks file is "<path> <expected-status>", e.g. "/api/v1/items?limit=1 200".
+# Retries the health check while pods warm up; fails the stage on the first failed check.
+
+parameters:
+  - name: baseUrl
+    type: string
+  - name: healthPath
+    type: string
+    default: '/health'
+  - name: checksFile
+    type: string
+    default: '$(Pipeline.Workspace)/s/manifests/apps/$(APP_NAME)/smoke-checks.txt'
+
+steps:
+  - task: Bash@3
+    displayName: 'Smoke test'
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        base="${{ parameters.baseUrl }}"
+
+        for i in $(seq 1 10); do
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${base}${{ parameters.healthPath }}" || true)
+          [ "$code" = "200" ] && break
+          echo "health returned ${code}, retry ${i}/10"; sleep 15
+        done
+        [ "$code" = "200" ] || { echo "##vso[task.logissue type=error]Health check failed"; exit 1; }
+
+        if [ -f "${{ parameters.checksFile }}" ]; then
+          while read -r path expected; do
+            [ -z "$path" ] && continue
+            code=$(curl -s -o /dev/null -w '%{http_code}' "${base}${path}")
+            echo "${path} -> ${code} (expected ${expected})"
+            [ "$code" = "$expected" ] || { echo "##vso[task.logissue type=error]${path} returned ${code}"; exit 1; }
+          done < "${{ parameters.checksFile }}"
+        fi

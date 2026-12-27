@@ -1,0 +1,54 @@
+# Deploy rendered manifests to AKS and wait for the rollout.
+#
+# 1. Get cluster credentials through an Azure service connection (no kubeconfig stored in the pipeline).
+# 2. Create/update the app Secret from the Vault env file (apply via dry-run, so it's idempotent).
+# 3. Apply the rendered manifests.
+# 4. Wait for the rollout; on failure, print events and roll the Deployment back to the previous revision.
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+  - name: resourceGroup
+    type: string
+  - name: clusterName
+    type: string
+  - name: namespace
+    type: string
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: rolloutTimeout
+    type: string
+    default: '300s'
+
+steps:
+  - task: AzureCLI@2
+    displayName: 'Deploy to AKS (${{ parameters.environment }})'
+    inputs:
+      azureSubscription: ${{ parameters.azureServiceConnection }}
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        az aks get-credentials -g "${{ parameters.resourceGroup }}" -n "${{ parameters.clusterName }}" --overwrite-existing
+        kubelogin convert-kubeconfig -l azurecli
+
+        ns="${{ parameters.namespace }}"
+        kubectl get namespace "$ns" >/dev/null 2>&1 || kubectl create namespace "$ns"
+
+        # App secrets from Vault (file written by vault-fetch.yml, never printed)
+        kubectl -n "$ns" create secret generic "${{ parameters.appName }}-secrets" \
+          --from-env-file="$(Agent.TempDirectory)/app-secrets.env" \
+          --dry-run=client -o yaml | kubectl apply -f -
+        rm -f "$(Agent.TempDirectory)/app-secrets.env"
+
+        kubectl -n "$ns" apply -f "$(Build.ArtifactStagingDirectory)/rendered/${{ parameters.environment }}"
+
+        if ! kubectl -n "$ns" rollout status deployment/"${{ parameters.appName }}" --timeout="${{ parameters.rolloutTimeout }}"; then
+          echo "##vso[task.logissue type=error]Rollout failed, rolling back"
+          kubectl -n "$ns" get events --sort-by=.lastTimestamp | tail -30
+          kubectl -n "$ns" rollout undo deployment/"${{ parameters.appName }}"
+          kubectl -n "$ns" rollout status deployment/"${{ parameters.appName }}" --timeout="${{ parameters.rolloutTimeout }}"
+          exit 1
+        fi

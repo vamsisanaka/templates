@@ -1,0 +1,60 @@
+# One deployment job for MongoDB collections/indexes (Azure Cosmos DB for MongoDB) in one environment.
+#
+# Steps: download the CI artifact -> Key Vault (target account, resource group, database) ->
+# create/update collections and indexes -> verify.
+# resourceGroup / resourceName are part of the shared interface but unused: the target comes from
+# Key Vault at run time.
+
+parameters:
+  # shared
+  - name: appName
+    type: string
+  - name: environment
+    type: string
+  - name: azureServiceConnection
+    type: string
+  - name: keyVaultName
+    type: string
+  - name: resourceGroup
+    type: string
+    default: ''
+  - name: resourceName
+    type: string
+    default: ''
+  - name: artifactName
+    type: string
+  - name: tagSourceAliases
+    type: object
+    default: [ci]
+  - name: republishArtifact
+    type: boolean
+    default: false
+  - name: poolName
+    type: string
+    default: '$(AGENT_POOL)'
+
+jobs:
+  - deployment: Deploy_${{ replace(parameters.environment, '-', '_') }}
+    displayName: 'Deploy ${{ parameters.appName }} (MongoDB) to ${{ parameters.environment }}'
+    pool:
+      name: ${{ parameters.poolName }}
+    environment: '${{ parameters.environment }}'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - template: ../deploy/download-release-artifact.yml
+              parameters:
+                artifactName: ${{ parameters.artifactName }}
+                tagSourceAliases: ${{ parameters.tagSourceAliases }}
+                republish: ${{ parameters.republishArtifact }}
+
+            - template: ../deploy/keyvault-fetch.yml
+              parameters:
+                azureServiceConnection: ${{ parameters.azureServiceConnection }}
+                keyVaultName: ${{ parameters.keyVaultName }}
+                secretsFilter: 'cosmos-account,cosmos-resource-group,cosmos-database'
+
+            - template: ../deploy/deploy-cosmos-mongo.yml
+              parameters:
+                azureServiceConnection: ${{ parameters.azureServiceConnection }}

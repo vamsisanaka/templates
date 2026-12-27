@@ -1,0 +1,23 @@
+# CI for catalog-mongo (mongodb). Pipeline name in ADO: catalog-mongo-ci
+# The run name becomes the release version every CD stage shows.
+name: $(Date:yyyyMMdd)$(Rev:.r)
+
+trigger:
+  branches:
+    include: [develop, main, release.*, hotfix/*]
+pr:
+  branches:
+    include: [develop, main]
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+jobs:
+  - template: job-templates/jobs-template-mongodb.yml@templates
+    parameters:
+      workingDirectory: 'mongodb'
+      artifactName: MongoDbArtifacts

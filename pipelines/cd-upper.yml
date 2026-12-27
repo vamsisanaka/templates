@@ -1,0 +1,52 @@
+# Upper CD: stage -> perf -> hotfix -> prod, with an approval check on every environment.
+#
+# Two ways in:
+#   1. Normal release: triggered when the API's lower CD pipeline finishes qa.
+#      Runs stage -> perf -> hotfix -> prod. The hotfix environment mirrors prod and holds
+#      what prod is about to get.
+#   2. Prod problem: a hotfix/* CI build triggers this pipeline directly. stage and perf are skipped;
+#      the fix (or a revert) is tested in hotfix, then promoted to prod.
+# The image tag comes from whichever pipeline triggered the run (lower CD or CI).
+
+parameters:
+  - name: appName
+    type: string
+  - name: imageRepository
+    type: string
+
+variables:
+  - name: AGENT_POOL
+    value: 'Linux-Deploy-Pool'
+
+stages:
+  - template: ../stage-templates/stages-cd-chain.yml
+    parameters:
+      appName: ${{ parameters.appName }}
+      imageRepository: ${{ parameters.imageRepository }}
+      tagSourceAliases: [lower, ci]
+      environments:
+        - name: stage                   # approval
+          condition: ne(variables['Resources.TriggeringAlias'], 'ci')
+          serviceConnection: sc-aks-preprod
+          resourceGroup: rg-aks-preprod
+          clusterName: aks-preprod-01
+          baseUrl: 'https://{app}.stage.example.com'
+        - name: perf                    # approval
+          previous: stage
+          serviceConnection: sc-aks-preprod
+          resourceGroup: rg-aks-preprod
+          clusterName: aks-preprod-01
+          baseUrl: 'https://{app}.perf.example.com'
+        - name: hotfix                  # approval; entry point for hotfix/* builds
+          previous: perf
+          entryCondition: eq(variables['Resources.TriggeringAlias'], 'ci')
+          serviceConnection: sc-aks-prod
+          resourceGroup: rg-aks-prod
+          clusterName: aks-prod-01
+          baseUrl: 'https://{app}.hotfix.example.com'
+        - name: prod                    # approval
+          previous: hotfix
+          serviceConnection: sc-aks-prod
+          resourceGroup: rg-aks-prod
+          clusterName: aks-prod-01
+          baseUrl: 'https://{app}.example.com'

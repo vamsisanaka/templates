@@ -1,0 +1,300 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="page-1" name="Platform CI/CD overview">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style='font-size:18px'&gt;Platform CI/CD overview&lt;/b&gt;&lt;br&gt;Every workload has its own CI and CD. All CDs share the same environments (dev → int → qa✋ | stage✋ → perf✋ → hotfix✋ → prod✋) and the same lower/upper pipeline split, except SQL (one pipeline per environment). Pipelines: APIs 33 × 3 · Function Apps 7 × 3 · Logic Apps 2 × 3 · MongoDB 1 × 3 · SQL 1 + 7 = 137 pipelines on shared templates." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="10" width="1850" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Source&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="40" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;CI (job template)&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="230" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;Artifact&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="560" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;CD pipelines&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="820" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;Config / secrets&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="1170" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;Target&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="1500" y="80" width="300" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#DDDDDD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="120" width="1940" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="API ×33&lt;br&gt;&lt;font size=1&gt;each repo has its own swagger.json&lt;/font&gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="70" y="150" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="jobs-template-dotnet.yml&lt;br&gt;&lt;font size=1&gt;build/test · Sonar · Spectral lint of the API's swagger.json · Veracode · BuildKit · Twistlock&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="200" y="155" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="ACR image&lt;br&gt;:&amp;lt;version&amp;gt;-&amp;lt;buildId&amp;gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/containers/Container_Registries.svg;" parent="1" vertex="1">
+          <mxGeometry x="640" y="150" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="cd-lower.yml / cd-upper.yml&lt;br&gt;&lt;font size=1&gt;stages-cd-chain · jobs-template-cd-aks&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="800" y="155" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="HashiCorp Vault&lt;br&gt;&lt;font size=1&gt;token, rotated ≈60 days&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#333333;dashed=1;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="212" width="220" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="AKS&lt;br&gt;ns &amp;lt;api&amp;gt;-&amp;lt;env&amp;gt;" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/containers/Kubernetes_Services.svg;" parent="1" vertex="1">
+          <mxGeometry x="1560" y="164" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c9" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c10" target="c11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c11" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c12" target="c14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B85450;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" parent="1" edge="1" source="c13" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#DDDDDD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="285" width="1940" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="Function Apps ×7" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="70" y="315" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="jobs-template-functionapp-dotnet.yml" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="200" y="320" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="functionapp.zip&lt;br&gt;+ appsettings.json" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="640" y="315" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="cd-*-artifact.yml (functionapp)&lt;br&gt;&lt;font size=1&gt;jobs-template-cd-appservice&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="800" y="320" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="Key Vault → #{TOKENS}#&lt;br&gt;in appsettings.json" style="image;aspect=fixed;html=1;points=[];fontSize=11;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;spacingLeft=4;image=img/lib/azure2/security/Key_Vaults.svg;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="377" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="Function App" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/compute/Function_Apps.svg;" parent="1" vertex="1">
+          <mxGeometry x="1560" y="329" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c21" target="c22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c22" target="c23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c23" target="c24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" value="deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c24" target="c26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B85450;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" parent="1" edge="1" source="c25" target="c24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#DDDDDD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="450" width="1940" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="Logic Apps ×2" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="70" y="480" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="jobs-template-logicapp.yml" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="200" y="485" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="logicapp.zip&lt;br&gt;+ appsettings.txt" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="640" y="480" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="cd-*-artifact.yml (logicapp)&lt;br&gt;&lt;font size=1&gt;jobs-template-cd-appservice&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="800" y="485" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="Key Vault → #{TOKENS}#&lt;br&gt;in appsettings.txt" style="image;aspect=fixed;html=1;points=[];fontSize=11;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;spacingLeft=4;image=img/lib/azure2/security/Key_Vaults.svg;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="542" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="Logic App (Standard)" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/integration/Logic_Apps.svg;" parent="1" vertex="1">
+          <mxGeometry x="1560" y="494" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c33" target="c34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c34" target="c35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e41" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c35" target="c36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e42" value="deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c36" target="c38">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e43" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B85450;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" parent="1" edge="1" source="c37" target="c36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#DDDDDD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="615" width="1940" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c45" value="SQL ×1&lt;br&gt;core + 2 shards" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="70" y="645" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c46" value="jobs-template-sql.yml&lt;br&gt;&lt;font size=1&gt;dacpac&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="200" y="650" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" value="Core.dacpac&lt;br&gt;+ Shard.dacpac" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="640" y="645" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" value="7 pipelines, one per env (cd-env-artifact.yml)&lt;br&gt;&lt;font size=1&gt;each: core ∥ (shard0 → shard1)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="800" y="650" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" value="Key Vault → target server&lt;br&gt;+ databases at run time" style="image;aspect=fixed;html=1;points=[];fontSize=11;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;spacingLeft=4;image=img/lib/azure2/security/Key_Vaults.svg;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="707" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" value="Azure SQL ×3" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/databases/SQL_Database.svg;" parent="1" vertex="1">
+          <mxGeometry x="1560" y="659" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e51" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c45" target="c46">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e52" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c46" target="c47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c47" target="c48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e54" value="deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c48" target="c50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B85450;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" parent="1" edge="1" source="c49" target="c48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c56" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#DDDDDD;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;arcSize=3;" parent="1" vertex="1">
+          <mxGeometry x="20" y="780" width="1940" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="c57" value="MongoDB ×1" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/general/TFS_VC_Repository.svg;" parent="1" vertex="1">
+          <mxGeometry x="70" y="810" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c58" value="jobs-template-mongodb.yml&lt;br&gt;&lt;font size=1&gt;jsonlint&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="200" y="815" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" value="*-collections.yml&lt;br&gt;+ indexes/*.json" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/devops/Azure_DevOps.svg;" parent="1" vertex="1">
+          <mxGeometry x="640" y="810" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c60" value="cd-*-artifact.yml (mongodb)&lt;br&gt;&lt;font size=1&gt;jobs-template-cd-mongodb&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E1D5E7;strokeColor=#9673A6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="800" y="815" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c61" value="Key Vault → target account&lt;br&gt;+ database at run time" style="image;aspect=fixed;html=1;points=[];fontSize=11;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;spacingLeft=4;image=img/lib/azure2/security/Key_Vaults.svg;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="872" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c62" value="Cosmos DB for MongoDB" style="image;aspect=fixed;html=1;points=[];align=center;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;image=img/lib/azure2/databases/Azure_Cosmos_DB.svg;" parent="1" vertex="1">
+          <mxGeometry x="1560" y="824" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="e63" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c57" target="c58">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e64" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c58" target="c59">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0078D4;fontSize=10;labelBackgroundColor=#FFFFFF;" parent="1" edge="1" source="c59" target="c60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e66" value="deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#9673A6;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c60" target="c62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e67" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B85450;fontSize=10;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" parent="1" edge="1" source="c61" target="c60">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-2" name="Classic release → YAML mapping">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style='font-size:18px'&gt;From Classic release pipelines to YAML&lt;/b&gt;&lt;br&gt;The original CD used Classic release pipelines. These templates express the same process as YAML multi-stage pipelines." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="10" width="1500" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Classic&lt;/b&gt;" style="rounded=0;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="100" y="90" width="520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;YAML (this repo)&lt;/b&gt;" style="rounded=0;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="620" y="90" width="820" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="Classic release pipeline" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="124" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="YAML multi-stage CD pipeline (pipelines/cd-*.yml via extends)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="124" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="Artifact + continuous deployment trigger" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="164" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="resources.pipelines with trigger (ci / lower)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="164" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="Release name = build number" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="204" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="##vso[build.updatebuildnumber] = CI run name" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="204" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="Stage" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="244" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="stage (one per environment, stages-cd-chain*.yml)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="244" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="Pre-deployment approval" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="284" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="Approval check on the shared ADO environment" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="284" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="Stage trigger 'after stage'" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="324" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="dependsOn previous stage + condition" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="324" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="Task group" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="364" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="Step template (deploy/*.yml)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="364" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="Release definition per app (cloned)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="404" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="Thin per-app file: examples/&amp;lt;type&amp;gt;/&amp;lt;app&amp;gt;/cd-*.yml" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="404" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="Variable group linked to Key Vault" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="444" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="AzureKeyVault@2 per stage (deploy/keyvault-fetch.yml)" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="444" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="Release variables per stage" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="484" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="Name patterns {app}/{env} + per-environment Key Vault" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="484" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="Redeploy an older release" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="524" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="Re-run the stage of an older CD run" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#F7F7F7;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="524" width="820" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="Changes edited in the UI, no review" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="100" y="564" width="520" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="Templates in Git: PR review, history, one change for every app" style="rounded=0;html=1;whiteSpace=wrap;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#CCCCCC;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="620" y="564" width="820" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

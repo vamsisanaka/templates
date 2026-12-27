@@ -1,0 +1,71 @@
+# Download the build artifact this CD run should deploy, from whichever pipeline triggered it.
+#
+#   lower CD  <- triggered by CI            (alias: ci)
+#   upper CD  <- triggered by lower CD      (alias: lower)  normal release
+#             <- triggered by hotfix/* CI   (alias: ci)     prod fix
+#
+# The lower CD re-publishes the artifact it deployed (republish: true on its first stage), so the
+# upper CD always finds the same artifact under the same name, whether lower CD or CI triggered it.
+# The run is renamed to the source run name (<version>-<buildId>), which keeps every CD run traceable
+# to the CI build it deploys.
+
+parameters:
+  - name: artifactName
+    type: string
+  - name: tagSourceAliases          # pipeline resource aliases that can trigger this run, e.g. [ci] or [lower, ci]
+    type: object
+    default: [ci]
+  - name: republish                 # true only on the first stage of the lower CD
+    type: boolean
+    default: false
+  - name: targetPath
+    type: string
+    default: '$(Pipeline.Workspace)/release'
+
+steps:
+  - download: none
+
+  - task: Bash@3
+    displayName: 'Resolve source run'
+    env:
+      TRIGGER_ALIAS: $(Resources.TriggeringAlias)
+      ${{ each alias in parameters.tagSourceAliases }}:
+        RUN_ID_${{ alias }}: $(resources.pipeline.${{ alias }}.runID)
+        RUN_NAME_${{ alias }}: $(resources.pipeline.${{ alias }}.runName)
+        PIPELINE_ID_${{ alias }}: $(resources.pipeline.${{ alias }}.pipelineID)
+        PROJECT_ID_${{ alias }}: $(resources.pipeline.${{ alias }}.projectID)
+    inputs:
+      targetType: 'inline'
+      script: |
+        set -euo pipefail
+        alias="${TRIGGER_ALIAS:-${{ parameters.tagSourceAliases[0] }}}"
+        get() { local v="$1_${alias}"; echo "${!v:-}"; }
+        run_id="$(get RUN_ID)"; run_name="$(get RUN_NAME)"
+        pipeline_id="$(get PIPELINE_ID)"; project_id="$(get PROJECT_ID)"
+        [ -n "$run_id" ] || { echo "##vso[task.logissue type=error]No source run for alias '${alias}'"; exit 1; }
+        echo "Deploying artifact '${{ parameters.artifactName }}' from run ${run_name} (alias ${alias})"
+        echo "##vso[task.setvariable variable=SRC_RUN_ID]${run_id}"
+        echo "##vso[task.setvariable variable=SRC_PIPELINE_ID]${pipeline_id}"
+        echo "##vso[task.setvariable variable=SRC_PROJECT_ID]${project_id}"
+        echo "##vso[task.setvariable variable=RELEASE_VERSION]${run_name}"
+        echo "##vso[build.updatebuildnumber]${run_name}"
+
+  - task: DownloadPipelineArtifact@2
+    displayName: 'Download ${{ parameters.artifactName }}'
+    inputs:
+      buildType: 'specific'
+      project: '$(SRC_PROJECT_ID)'
+      definition: '$(SRC_PIPELINE_ID)'
+      buildVersionToDownload: 'specific'
+      pipelineId: '$(SRC_RUN_ID)'
+      artifactName: '${{ parameters.artifactName }}'
+      targetPath: '${{ parameters.targetPath }}'
+
+  - ${{ if eq(parameters.republish, true) }}:
+    # First attempt only: a re-run of the stage would otherwise fail on the duplicate artifact name.
+    - task: PublishPipelineArtifact@1
+      displayName: 'Re-publish ${{ parameters.artifactName }} for the upper CD'
+      condition: and(succeeded(), eq(variables['System.JobAttempt'], 1))
+      inputs:
+        targetPath: '${{ parameters.targetPath }}'
+        artifact: '${{ parameters.artifactName }}'

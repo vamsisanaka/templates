@@ -1,0 +1,3 @@
+/health/ready 200
+/api/v1/items?limit=1 200
+/api/v1/items/does-not-exist 404

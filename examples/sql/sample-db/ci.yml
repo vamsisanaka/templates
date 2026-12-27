@@ -1,0 +1,25 @@
+# CI for sample-db (core + 2 shards). Pipeline name in ADO: sample-db-ci
+name: $(Date:yyyyMMdd)$(Rev:.r)
+
+trigger:
+  branches:
+    include: [develop, main, release.*, hotfix/*]
+pr:
+  branches:
+    include: [develop, main]
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+jobs:
+  - template: job-templates/jobs-template-sql.yml@templates
+    parameters:
+      workingDirectory: 'src'
+      projectFiles:
+        - Db.Core/Core.sqlproj
+        - Db.Shard/Shard.sqlproj
+      artifactName: sql

@@ -1,0 +1,27 @@
+# Lower CD for sample-func: dev -> int -> qa. Pipeline name in ADO: sample-func-cd-lower
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: ci
+      source: sample-func-ci
+      trigger:
+        branches:
+          include: [main, release.*]
+  repositories:
+    - repository: templates
+      type: git
+      name: YourOrg/azure-pipeline-templates
+      ref: refs/heads/main
+
+extends:
+  template: pipelines/cd-lower-artifact.yml@templates
+  parameters:
+    workload: functionapp
+    appName: sample-func
+    artifactName: functionapp
+    workloadParameters:
+      secretNames: [storage-connection, servicebus-connection, sql-core-connection, sql-shard0-connection,
+                    sql-shard1-connection, cosmos-connection, servicebus-queue-name]   # Key Vault secrets used as tokens
+      healthPath: /api/health

@@ -1,0 +1,65 @@
+# Sequential environment chain for artifact-based deployments (Function App, Logic App, SQL, MongoDB).
+# Same rules as stages-cd-chain.yml (AKS): one stage per environment, each depends on the one before,
+# nothing in parallel, approvals live on the shared ADO environments.
+#
+# Per-environment names are built from patterns, so onboarding a new app needs no environment list:
+#   {app} -> appName, {env} -> environment name
+#   keyVaultPattern      default kv-{app}-{env}
+#   resourceGroupPattern default rg-{app}-{env}
+#   resourceNamePattern  e.g. func-{app}-{env}, logic-{app}-{env} (unused by SQL/MongoDB)
+#
+# Each environment entry: name, serviceConnection, previous, condition, entryCondition,
+# republishArtifact (see stages-cd-chain.yml and deploy/download-release-artifact.yml).
+
+parameters:
+  - name: appName
+    type: string
+  - name: artifactName
+    type: string
+  - name: jobTemplate               # path relative to this file, e.g. ../job-templates/jobs-template-cd-sql.yml
+    type: string
+  - name: jobParameters             # workload-specific parameters, passed through unchanged
+    type: object
+    default: {}
+  - name: environments
+    type: object
+  - name: tagSourceAliases
+    type: object
+    default: [ci]
+  - name: keyVaultPattern
+    type: string
+    default: 'kv-{app}-{env}'
+  - name: resourceGroupPattern
+    type: string
+    default: 'rg-{app}-{env}'
+  - name: resourceNamePattern
+    type: string
+    default: ''
+
+stages:
+  - ${{ each env in parameters.environments }}:
+    - stage: ${{ replace(env.name, '-', '_') }}
+      displayName: '${{ env.name }}'
+      ${{ if env.previous }}:
+        dependsOn: ${{ env.previous }}
+        ${{ if env.entryCondition }}:
+          condition: or(succeeded(), and(${{ env.entryCondition }}, eq(dependencies.${{ env.previous }}.result, 'Skipped')))
+        ${{ else }}:
+          condition: succeeded()
+      ${{ else }}:
+        dependsOn: []
+        ${{ if env.condition }}:
+          condition: ${{ env.condition }}
+      jobs:
+        - template: ${{ parameters.jobTemplate }}
+          parameters:
+            appName: ${{ parameters.appName }}
+            environment: ${{ env.name }}
+            azureServiceConnection: ${{ env.serviceConnection }}
+            keyVaultName: ${{ replace(replace(parameters.keyVaultPattern, '{app}', parameters.appName), '{env}', env.name) }}
+            resourceGroup: ${{ replace(replace(parameters.resourceGroupPattern, '{app}', parameters.appName), '{env}', env.name) }}
+            resourceName: ${{ replace(replace(parameters.resourceNamePattern, '{app}', parameters.appName), '{env}', env.name) }}
+            artifactName: ${{ parameters.artifactName }}
+            tagSourceAliases: ${{ parameters.tagSourceAliases }}
+            republishArtifact: ${{ eq(env.republishArtifact, true) }}
+            ${{ insert }}: ${{ parameters.jobParameters }}

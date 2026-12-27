@@ -1,0 +1,4 @@
+[
+  {"key": {"keys": ["_id"]}},
+  {"key": {"keys": ["sku"]}, "options": {"unique": true}}
+]

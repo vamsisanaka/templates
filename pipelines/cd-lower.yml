@@ -1,0 +1,40 @@
+# Lower CD: dev -> int -> qa (approval).
+# Shared by all APIs through `extends`. Environment settings live here once, so onboarding an API
+# only needs its name and image repository (see examples/apis/sample-api/cd-lower.yml).
+# hotfix/* builds skip this pipeline entirely; they go straight to the upper pipeline.
+
+parameters:
+  - name: appName
+    type: string
+  - name: imageRepository
+    type: string
+
+variables:
+  - name: AGENT_POOL
+    value: 'Linux-Deploy-Pool'
+
+stages:
+  - template: ../stage-templates/stages-cd-chain.yml
+    parameters:
+      appName: ${{ parameters.appName }}
+      imageRepository: ${{ parameters.imageRepository }}
+      tagSourceAliases: [ci]
+      environments:
+        - name: dev
+          condition: not(startsWith(variables['resources.pipeline.ci.sourceBranch'], 'refs/heads/hotfix/'))
+          serviceConnection: sc-aks-nonprod
+          resourceGroup: rg-aks-nonprod
+          clusterName: aks-nonprod-01
+          baseUrl: 'https://{app}.dev.example.com'
+        - name: int
+          previous: dev
+          serviceConnection: sc-aks-nonprod
+          resourceGroup: rg-aks-nonprod
+          clusterName: aks-nonprod-01
+          baseUrl: 'https://{app}.int.example.com'
+        - name: qa                      # approval check on the "qa" environment
+          previous: int
+          serviceConnection: sc-aks-nonprod
+          resourceGroup: rg-aks-nonprod
+          clusterName: aks-nonprod-01
+          baseUrl: 'https://{app}.qa.example.com'
